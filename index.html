@@ -454,11 +454,12 @@ nav.tabs button{min-width:58px}
     </div>
     <div class="card">
       <h3>Yedek ve geri yükleme</h3>
-      <p class="small muted" style="margin:4px 0 8px">Veriler sadece bu tarayıcıda (localStorage). Telefon ve PC ayrı tutar: her Pazar JSON yedeği al, diğer cihaza yükle.</p>
-      <div class="row"><button class="primary" id="expBtn">JSON indir</button><label class="btn">JSON yükle<input type="file" id="impFile" accept="application/json" class="hide"></label><button class="danger" id="resetBtn">Her şeyi sıfırla</button></div>
+      <p class="small muted" style="margin:4px 0 8px">Veriler sadece bu tarayıcıda durur; telefon ve PC ayrı tutar. <b>Eşitlemek için:</b> bir cihazda "Yedeği paylaş / indir", diğerinde "Birleştirerek yükle". İki cihazdaki işaretler, notlar, kelimeler ve sınav sonuçları birleşir, hiçbir şey silinmez.</p>
+      <div class="row"><button class="primary" id="shareBtn">Yedeği paylaş / indir</button><label class="btn primary">Birleştirerek yükle<input type="file" id="mrgFile" accept="application/json,.json" class="hide"></label></div>
+      <div class="row" style="margin-top:8px"><button id="expBtn" class="ghost small">Sadece indir</button><label class="btn ghost small">Üzerine yaz (tam geri yükle)<input type="file" id="impFile" accept="application/json,.json" class="hide"></label><button class="danger small" id="resetBtn">Her şeyi sıfırla</button></div>
       <div class="small muted" id="lastBackup" style="margin-top:6px"></div>
     </div>
-    <div class="card small muted">Sürüm 2.5 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
+    <div class="card small muted">Sürüm 2.6 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
   </section>
 </main>
 
@@ -1832,6 +1833,48 @@ function bindVocab(){
     if(t.id==="vqRetry"){ VQ={q:vqShuffle(VQ.wrong).map(id=>({id,type:vqPickType(vqW(id),$("vqMode").value==="sent"?"sent":"type",vqAll().length)})),i:0,ok:0,wrong:[],answered:false}; return vqRender(); }
     if(t.dataset.vqself) return vqAnswer(t.dataset.vqself==="1");
     if(t.dataset.vqc&&!VQ.answered){ const ok=t.dataset.vqc===VQ.q[VQ.i].id; if(!ok) t.classList.add("wrong"); vqAnswer(ok); } });
+}
+
+
+/* ---- Cihazlar arası eşitleme: birleştirerek yükleme ---- */
+function mergeArr(a,b,path){
+  if(path==="en.vocab"){ const out=a.slice(), byEn=new Map(out.map(w=>[vqEnNorm(w.en),w]));
+    b.forEach(w=>{ const k=vqEnNorm(w.en), x=byEn.get(k); if(!x){ out.push(w); byEn.set(k,w); return; }
+      const newer=(w.last||"")>(x.last||"")?w:x; x.r=Math.max(x.r||0,w.r||0); x.w=Math.max(x.w||0,w.w||0); x.box=newer.box||0; x.due=newer.due; x.last=newer.last;
+      if(!x.ex&&w.ex) x.ex=w.ex; if(!x.aiex&&w.aiex) x.aiex=w.aiex; if(w.d&&(!x.d||w.d<x.d)) x.d=w.d;
+      if(!vqNorm(x.tr).split(/\s*[,/;]\s*/).includes(vqNorm(w.tr))) x.tr+=", "+w.tr; });
+    return out; }
+  const hasId=v=>v&&typeof v==="object"&&!Array.isArray(v)&&v.id!=null;
+  if(a.concat(b).every(hasId)){ const out=a.slice(), m=new Map(out.map(x=>[String(x.id),x]));
+    b.forEach(x=>{ const y=m.get(String(x.id)); if(y) Object.assign(y,mergeVal(y,x,path+"[]")); else { out.push(x); m.set(String(x.id),x); } }); return out; }
+  const seen=new Set(a.map(x=>JSON.stringify(x))); return a.concat(b.filter(x=>!seen.has(JSON.stringify(x))));
+}
+function mergeVal(a,b,path){
+  if(b===undefined||b===null||b==="") return a;
+  if(a===undefined||a===null||a==="") return b;
+  if(Array.isArray(a)&&Array.isArray(b)) return mergeArr(a,b,path);
+  if(typeof a==="object"&&typeof b==="object"&&!Array.isArray(a)&&!Array.isArray(b)){
+    const o=Object.assign({},a); for(const k in b) o[k]=mergeVal(a[k],b[k],path?path+"."+k:k); return o; }
+  if(typeof a==="boolean"||typeof b==="boolean") return !!a||!!b;
+  if(typeof a==="number"&&typeof b==="number") return Math.max(a,b);
+  if(typeof a==="string"&&typeof b==="string") return b.length>a.length?b:a;
+  return a;
+}
+async function shareBackup(){
+  S.lastBackup=new Date().toLocaleString("tr-TR"); save();
+  const name="gelisim-plani-yedek-"+TODAY()+".json", txt=JSON.stringify(S);
+  const file=new File([txt],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],title:"Gelişim Planı yedeği"}); renderSet(); toast("Paylaşıldı"); return; }catch(e){ if(e&&e.name==="AbortError") return; } }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); renderSet(); toast("Yedek indirildi");
+}
+function bindSync(){
+  $("shareBtn").onclick=shareBackup;
+  $("mrgFile").addEventListener("change",async ev=>{ const f=ev.target.files[0]; if(!f) return;
+    try{ const x=JSON.parse(await f.text()); if(!x||!x.v) throw 0;
+      const before=JSON.stringify(S).length; const keep=S.lastBackup;
+      S=deepMerge(DEF(),mergeVal(S,x,"")); S.lastBackup=keep; localStorage.setItem(KEY,JSON.stringify(S)); renderAll();
+      toast(JSON.stringify(S).length>before?"Birleştirildi: diğer cihazın verileri eklendi":"Birleştirildi: yeni bir şey yoktu"); }
+    catch(e){ toast("Geçersiz yedek dosyası"); } ev.target.value=""; });
 }
 
 /* ============================================================
@@ -3531,7 +3574,7 @@ function renderAll(){renderCountdowns();const t=(location.hash||"#today").slice(
 $("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)tab(b.dataset.t);});
 $("themeBtn").onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";localStorage.setItem(KEY+"_theme",r.dataset.theme);};
 (()=>{const t=localStorage.getItem(KEY+"_theme");if(t)document.documentElement.dataset.theme=t;})();
-bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindVocab();bindAi();bindLock();bindGuide();
+bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindVocab();bindSync();bindAi();bindLock();bindGuide();
 renderAll();
 // gece yarısı geçince günü yenile
 let lastDay=TODAY();setInterval(()=>{if(TODAY()!==lastDay){if(view===lastDay)view=TODAY();lastDay=TODAY();renderAll();}},60000);
