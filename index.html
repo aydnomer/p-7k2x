@@ -127,6 +127,10 @@ details.course>summary::-webkit-details-marker,details.card>summary::-webkit-det
 .aiout{font-size:.88rem;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:6px}
 .aiout code{font-family:var(--mono);font-size:.82rem;background:var(--soft);padding:1px 4px;border-radius:4px}
 .mlog{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+body.locked>header,body.locked>main,body.locked>nav,body.locked>.toast~*:not(#lock){display:none!important}
+#lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
+#lock .box{width:100%;max-width:360px;display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+#lock input{font-size:1.1rem;text-align:center;letter-spacing:.15em}
 .copybox{white-space:pre-wrap;font-size:.86rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn.small,button.small{min-height:30px;padding:4px 10px;font-size:.8rem}
@@ -135,7 +139,17 @@ nav.tabs button{min-width:58px}
 @media(max-width:560px){.three{grid-template-columns:1fr}.hide-sm{display:none}}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="lock"><div class="box">
+  <div style="text-align:center;font-size:2rem">🔒</div>
+  <h2 style="text-align:center" id="lkTitle">Admin girişi</h2>
+  <p class="small muted" style="margin:0;text-align:center" id="lkSub"></p>
+  <input type="password" id="lkPw" autocomplete="current-password" placeholder="Şifre">
+  <input type="password" id="lkPw2" class="hide" autocomplete="new-password" placeholder="Şifre (tekrar)">
+  <button class="primary" id="lkGo">Giriş</button>
+  <div class="small" id="lkMsg" style="text-align:center;color:var(--bad);min-height:1.2em"></div>
+  <button class="ghost small" id="lkForgot">Şifremi unuttum</button>
+</div></div>
 <header class="top"><div class="wrap" style="padding-top:0;padding-bottom:0">
   <div class="row between">
     <div>
@@ -346,6 +360,11 @@ nav.tabs button{min-width:58px}
 
   <!-- AYARLAR -->
   <section id="t-set" class="sec hide">
+    <div class="card"><div class="row between"><h3>Admin kilidi</h3><button class="small" id="lkNow">Şimdi kilitle 🔒</button></div>
+      <p class="small muted" style="margin:4px 0 8px">Şifre bu cihazda tek yönlü özet (PBKDF2) olarak saklanır; şifrenin kendisi hiçbir yere kaydedilmez ve yedeğe girmez. Her cihazda ayrı belirlenir.</p>
+      <div class="grid g2"><label class="f">Mevcut şifre<input type="password" id="lkOld" autocomplete="current-password"></label><label class="f">Yeni şifre (en az 6 karakter)<input type="password" id="lkNew" autocomplete="new-password"></label>
+        <label class="f">Otomatik kilit<select id="lkIdle"><option value="5">5 dk hareketsizlikte</option><option value="15">15 dk hareketsizlikte</option><option value="60">1 saat hareketsizlikte</option><option value="0">Sadece uygulama kapanınca</option></select></label></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="lkChange">Şifreyi değiştir</button></div></div>
     <div class="card"><div class="row between"><h3>Yapay zekâ (Gemini)</h3><span class="pill" id="aiStat"></span></div>
       <ol class="small" style="margin:6px 0 8px;padding-left:18px">
         <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → <b>Create API key</b>. Bu iş için <b>yeni</b> bir anahtar al; BayiAI'daki sızan anahtarı kullanma.</li>
@@ -402,7 +421,7 @@ nav.tabs button{min-width:58px}
       <div class="row"><button class="primary" id="expBtn">JSON indir</button><label class="btn">JSON yükle<input type="file" id="impFile" accept="application/json" class="hide"></label><button class="danger" id="resetBtn">Her şeyi sıfırla</button></div>
       <div class="small muted" id="lastBackup" style="margin-top:6px"></div>
     </div>
-    <div class="card small muted">Sürüm 2.1 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
+    <div class="card small muted">Sürüm 2.2 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
   </section>
 </main>
 
@@ -1815,6 +1834,45 @@ function bindAi(){
   $("evAI").onclick=ev=>aiEval(ev.target);
 }
 
+
+/* ============================================================
+   ADMİN KİLİDİ (şifre sadece bu cihazda, PBKDF2 özeti)
+   ============================================================ */
+const LK=KEY+"_lock", LKS=KEY+"_unl";
+const lkGet=()=>{try{return JSON.parse(localStorage.getItem(LK)||"null");}catch(e){return null;}};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a)));
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function lkHash(pw,salt){ const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},k,256)); }
+async function lkSet(pw){ const salt=crypto.getRandomValues(new Uint8Array(16)); const o=lkGet()||{idle:15}; o.salt=b64(salt); o.hash=await lkHash(pw,salt); localStorage.setItem(LK,JSON.stringify(o)); }
+async function lkCheck(pw){ const o=lkGet(); if(!o) return false; return (await lkHash(pw,ub64(o.salt)))===o.hash; }
+let lkFails=0, lkUntil=0, lastAct=Date.now();
+function lkShow(){ const o=lkGet(); document.body.classList.add("locked"); $("lock").classList.remove("hide"); $("lkMsg").textContent=""; $("lkPw").value=$("lkPw2").value="";
+  if(!o){ $("lkTitle").textContent="Admin şifresi belirle"; $("lkSub").textContent="İlk açılış: bu cihaz için bir şifre belirle (en az 6 karakter). Uygulama her açılışta bunu soracak."; $("lkPw2").classList.remove("hide"); $("lkGo").textContent="Şifreyi belirle"; $("lkForgot").classList.add("hide"); $("lkPw").autocomplete="new-password"; }
+  else { $("lkTitle").textContent="Admin girişi"; $("lkSub").textContent="Gelişim Planı kilitli."; $("lkPw2").classList.add("hide"); $("lkGo").textContent="Giriş"; $("lkForgot").classList.remove("hide"); $("lkPw").autocomplete="current-password"; }
+  setTimeout(()=>$("lkPw").focus(),50); }
+function lkOpen(){ sessionStorage.setItem(LKS,"1"); lastAct=Date.now(); document.body.classList.remove("locked"); $("lock").classList.add("hide"); }
+function lkLock(){ sessionStorage.removeItem(LKS); lkShow(); }
+async function lkSubmit(){ const pw=$("lkPw").value, o=lkGet();
+  if(!o){ if(pw.length<6){$("lkMsg").textContent="En az 6 karakter.";return;} if(pw!==$("lkPw2").value){$("lkMsg").textContent="Şifreler aynı değil.";return;} await lkSet(pw); toast("Şifre belirlendi"); lkOpen(); return; }
+  if(Date.now()<lkUntil){ $("lkMsg").textContent="Çok fazla deneme: "+Math.ceil((lkUntil-Date.now())/1000)+" sn bekle."; return; }
+  if(await lkCheck(pw)){ lkFails=0; lkOpen(); } else { lkFails++; $("lkPw").value=""; if(lkFails>=5){ lkUntil=Date.now()+30000*Math.pow(2,lkFails-5); $("lkMsg").textContent="Yanlış şifre. Bir süre beklemen gerekiyor."; } else $("lkMsg").textContent="Yanlış şifre ("+lkFails+"/5)."; } }
+function bindLock(){
+  $("lkGo").onclick=lkSubmit;
+  [$("lkPw"),$("lkPw2")].forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter")lkSubmit();}));
+  $("lkForgot").onclick=()=>{ if(!confirm("Şifre kurtarılamaz. Kilidi sıfırlamak için bu cihazdaki TÜM veriler (notlar, işaretler, başvurular, AI anahtarı) silinecek. JSON yedeğin varsa sonra yükleyebilirsin. Devam?"))return; if(!confirm("Emin misin? Geri alınamaz."))return;
+    [KEY,LK,AIKEY,KEY+"_theme"].forEach(k=>localStorage.removeItem(k)); sessionStorage.clear(); location.reload(); };
+  $("lkNow").onclick=lkLock;
+  $("lkIdle").value=String((lkGet()||{idle:15}).idle??15);
+  $("lkIdle").onchange=()=>{const o=lkGet();if(!o)return;o.idle=+$("lkIdle").value;localStorage.setItem(LK,JSON.stringify(o));toast("Otomatik kilit güncellendi");};
+  $("lkChange").onclick=async()=>{ const n=$("lkNew").value; if(!(await lkCheck($("lkOld").value))){toast("Mevcut şifre yanlış");return;} if(n.length<6){toast("Yeni şifre en az 6 karakter");return;} await lkSet(n); $("lkOld").value=$("lkNew").value=""; toast("Şifre değiştirildi"); };
+  ["pointerdown","keydown","scroll","touchstart"].forEach(e=>addEventListener(e,()=>{lastAct=Date.now();},{passive:true}));
+  setInterval(()=>{ const o=lkGet(); if(!o||!o.idle||document.body.classList.contains("locked")) return; if(Date.now()-lastAct>o.idle*60000) lkLock(); },15000);
+  document.addEventListener("visibilitychange",()=>{ const o=lkGet(); if(document.visibilityState==="visible"&&o&&o.idle&&Date.now()-lastAct>o.idle*60000&&!document.body.classList.contains("locked")) lkLock(); });
+  if(!window.crypto||!crypto.subtle){ $("lkSub").textContent="Bu tarayıcı güvenli kilidi desteklemiyor (https gerekli)."; document.body.classList.remove("locked"); $("lock").classList.add("hide"); return; }
+  if(lkGet()&&sessionStorage.getItem(LKS)==="1") lkOpen(); else lkShow();
+}
+
 /* ============================================================
    SEKME, TEMA, BAŞLANGIÇ
    ============================================================ */
@@ -1825,7 +1883,7 @@ function renderAll(){renderCountdowns();const t=(location.hash||"#today").slice(
 $("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)tab(b.dataset.t);});
 $("themeBtn").onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";localStorage.setItem(KEY+"_theme",r.dataset.theme);};
 (()=>{const t=localStorage.getItem(KEY+"_theme");if(t)document.documentElement.dataset.theme=t;})();
-bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindAi();
+bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindAi();bindLock();
 renderAll();
 // gece yarısı geçince günü yenile
 let lastDay=TODAY();setInterval(()=>{if(TODAY()!==lastDay){if(view===lastDay)view=TODAY();lastDay=TODAY();renderAll();}},60000);
