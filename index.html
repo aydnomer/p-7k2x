@@ -124,6 +124,9 @@ details.course>summary::-webkit-details-marker,details.card>summary::-webkit-det
 .hm{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:3px;background:var(--soft);border:1px solid var(--line)}
 .hm.l1{background:color-mix(in srgb,var(--eng) 35%,transparent)}.hm.l2{background:color-mix(in srgb,var(--eng) 65%,transparent)}.hm.l3{background:var(--eng)}
 .tot{display:grid;gap:4px;margin-bottom:10px}
+.aiout{font-size:.88rem;line-height:1.55;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:6px}
+.aiout code{font-family:var(--mono);font-size:.82rem;background:var(--soft);padding:1px 4px;border-radius:4px}
+.mlog{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
 .copybox{white-space:pre-wrap;font-size:.86rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn.small,button.small{min-height:30px;padding:4px 10px;font-size:.8rem}
@@ -175,6 +178,11 @@ nav.tabs button{min-width:58px}
         <label class="f">Günün puanı (1–10)<input id="eodScore" type="number" min="1" max="10"></label>
       </div>
     </div>
+    <div class="card"><div class="row between"><h3>Mentora sor</h3><span class="pill" id="mState"></span></div>
+      <p class="small muted" style="margin:4px 0 8px">Takıldığın konu, kod hatası, "bunu nasıl anlatırım?" sorusu. Mentor planını, fazını ve açık kurslarını bilerek cevap verir; görsel (ekran görüntüsü, kod, soru fotoğrafı) da ekleyebilirsin.</p>
+      <textarea id="mQ" placeholder="Örn. 8051'de Timer 0 ile 1 ms gecikme hesabını anlamadım, adım adım anlatır mısın?"></textarea>
+      <div class="row" style="margin-top:6px"><input type="file" id="mImg" accept="image/*" style="flex:1"><button class="primary" id="mAsk">Sor</button></div>
+      <div id="mLog"></div></div>
   </section>
 
   <!-- HAFTA -->
@@ -194,8 +202,8 @@ nav.tabs button{min-width:58px}
     <div id="lWarn"></div>
     <div class="card"><h3>Bu kurs işime yarar mı?</h3>
       <p class="small muted" style="margin:4px 0 8px">Instagram'da, LinkedIn'de gördüğün bir kursun adını ve açıklamasını yapıştır. Ekran görüntüsü varsa "AI'a değerlendirt" ile kopyalanan soruyu AI sohbetine yapıştırıp görüntüyü de ekle.</p>
-      <div class="grid"><input id="evName" placeholder="Kurs adı (ör. Google Data Analytics, Udemy Docker…)"><textarea id="evDesc" placeholder="Açıklama, link, süre, ücret, sertifika bilgisi (ne biliyorsan)"></textarea></div>
-      <div class="row" style="margin-top:8px"><button class="primary" id="evRun">Hızlı değerlendir</button><button id="evAI">AI'a değerlendirt (prompt kopyala)</button></div>
+      <div class="grid"><input id="evName" placeholder="Kurs adı (ör. Google Data Analytics, Udemy Docker…)"><textarea id="evDesc" placeholder="Açıklama, link, süre, ücret, sertifika bilgisi (ne biliyorsan)"></textarea><label class="f">Ekran görüntüsü (isteğe bağlı, AI ile değerlendirmede okunur)<input type="file" id="evImg" accept="image/*"></label></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="evRun">Hızlı değerlendir</button><button id="evAI">AI ile değerlendir</button></div>
       <div id="evOut"></div>
     </div>
     <div class="row" id="lFilter"></div>
@@ -338,6 +346,15 @@ nav.tabs button{min-width:58px}
 
   <!-- AYARLAR -->
   <section id="t-set" class="sec hide">
+    <div class="card"><div class="row between"><h3>Yapay zekâ (Gemini)</h3><span class="pill" id="aiStat"></span></div>
+      <ol class="small" style="margin:6px 0 8px;padding-left:18px">
+        <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → <b>Create API key</b>. Bu iş için <b>yeni</b> bir anahtar al; BayiAI'daki sızan anahtarı kullanma.</li>
+        <li>Faturalandırmayı açma: ücretsiz katmanda kalır, para çıkmaz.</li>
+        <li>Anahtarı aşağı yapıştır → Kaydet → Test et.</li></ol>
+      <p class="small muted" style="margin:0 0 8px">Anahtar sadece bu cihazın tarayıcısında durur; JSON yedeğine, repoya ya da GitHub'a girmez. Telefon ve bilgisayarda ayrı ayrı girmen gerekir. Ücretsiz katmanda Google gönderilenleri modeli geliştirmek için kullanabilir: buraya şifre ya da kişisel bilgi yazma.</p>
+      <div class="grid g2"><label class="f">API anahtarı<input type="password" id="aiKey" autocomplete="off"></label><label class="f">Model<select id="aiModelSel"></select></label></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="aiSave">Kaydet</button><button id="aiTest">Test et</button><button id="aiList">Modelleri getir</button><button class="ghost danger" id="aiDel">Anahtarı sil</button></div>
+      <div id="aiTestOut"></div></div>
     <div class="card"><h3>Profil (sadece bu cihazda)</h3>
       <p class="small muted" style="margin:4px 0 8px">Adın sadece AI'a kopyalanan denetim promptlarında kullanılır; repoya ya da internete gitmez.</p>
       <div class="grid g2"><label class="f">Adın<input id="cName" placeholder="Ad Soyad"></label>
@@ -385,7 +402,7 @@ nav.tabs button{min-width:58px}
       <div class="row"><button class="primary" id="expBtn">JSON indir</button><label class="btn">JSON yükle<input type="file" id="impFile" accept="application/json" class="hide"></label><button class="danger" id="resetBtn">Her şeyi sıfırla</button></div>
       <div class="small muted" id="lastBackup" style="margin-top:6px"></div>
     </div>
-    <div class="card small muted">Sürüm 2.0 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
+    <div class="card small muted">Sürüm 2.1 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
   </section>
 </main>
 
@@ -793,8 +810,8 @@ const DEF = () => ({
   v:1, checks:{}, notes:{}, mode:{}, fixed:{}, eod:{}, inbox:[],
   apps:DEFAULT_APPS.map((a,i)=>({id:"a"+i,name:a[0],type:a[1],deadline:a[2],target:a[3],req:a[4],est:a[5],link:a[6],notes:a[7],status:"Hazırlanıyor"})),
   errors:[], kpi:{}, reviews:{}, li:{setup:{},weeks:{}}, ef:[],
-  fb:{}, learn:{c:{},custom:[]}, proj:{}, projCustom:[], en:{words:{},units:{},night:{},base:0,goal:1500},
-  cfg:{name:"",finals:{mikro:"",ntp:"",sayisal:"",pd:""},vize:{mikro:"",ntp:"",sayisal:"",pd:""},vw:40,pass:50,fmin:50,ntp:"",devx:"",erasmus:"",erasmusApp:"",
+  fb:{}, chat:[], learn:{c:{},custom:[]}, proj:{}, projCustom:[], en:{words:{},units:{},night:{},base:0,goal:1500},
+  cfg:{name:"",aiModel:"",aiModels:[],finals:{mikro:"",ntp:"",sayisal:"",pd:""},vize:{mikro:"",ntp:"",sayisal:"",pd:""},vw:40,pass:50,fmin:50,ntp:"",devx:"",erasmus:"",erasmusApp:"",
        gno:{cur:"",total:"",basis:"akts",rows:{mikro:{old:"",exp:"CC"},ntp:{old:"",exp:"CC"},sayisal:{old:"",exp:"CC"},pd:{old:"",exp:"CC"}}},
        spring:[]},
   lastBackup:""
@@ -1087,6 +1104,7 @@ function renderToday(){
   const act=allCourses().filter(c=>cst(c.id).st==="Devam Ediyor"&&c.id!=="cs50p"&&nextMod(c));
   $("dayCourses").innerHTML=act.length&&p.mode!=="sifir"&&p.ph.id!=="fin"?`<div class="card"><div class="row between"><h3>Aktif kurs</h3><button class="ghost small" id="goLearn">Kurslar ›</button></div>${act.map(c=>{const m=nextMod(c),pr=cProg(c);return `<div class="small" style="margin-top:6px"><b>${esc(c.name)}</b> · ${pr.done}/${pr.tot}<br>Sıradaki: ${esc(m.t)}${m.dur?" ("+m.dur+" dk)":""}</div>`;}).join("")}<div class="small muted" style="margin-top:6px">Yeri: hafta içi 2 akşam D bloğunun yerine ya da Cumartesi akşamı. Pazar öğleden sonrası değil.</div></div>`:"";
   const gl=$("goLearn"); if(gl) gl.onclick=()=>tab("learn");
+  renderMentor();
 }
 function bindToday(){
   $("blocks").addEventListener("change",ev=>{const id=ev.target.dataset.ck;if(!id)return;(S.checks[view]||(S.checks[view]={}))[id]=ev.target.checked;save();renderToday();});
@@ -1337,7 +1355,7 @@ function renderSet(){
   const res=gnoCalc();
   $("gOut").innerHTML=res?`Projeksiyon: <b>${res.proj.toFixed(2)}</b> (mevcut ${(+g.cur).toFixed(2)}) · ASELSAN/STM barajı 2,50: ${res.proj>=2.5?"<b>açılıyor</b>":"<b>açılmıyor</b>"} · 2,75: ${res.proj>=2.75?"açılıyor":"açılmıyor"}${COURSES.some(c=>c.alis==="Alttan"&&!(g.rows[c.id]||{}).old)?"<div class='small'>Eski notlar girilmeden alttan dersler yeni kredi gibi hesaplanır; eski notları OBS'den gir.</div>":""}`:"Mevcut GNO ve OBS'deki toplam ağırlığı (AKTS ya da kredi) gir.";
   $("springList").innerHTML=S.cfg.spring.map((x,i)=>`<div class="grid g2" style="grid-template-columns:1fr 1fr auto"><input data-spn="${i}" placeholder="Ders adı" value="${esc(x.name)}"><input data-spm="${i}" placeholder="Modül (örn. Operasyon paneli)" value="${esc(x.module||"")}"><button class="ghost danger" data-spx="${i}">×</button></div>`).join("")||'<div class="small muted">Henüz ders yok. Bahar\'ın ilk haftasında gir.</div>';
-  $("cName").value=S.cfg.name||"";$("cGoal").value=S.en.goal||1500;$("cBase").value=S.en.base||0;
+  renderAiSet(); $("cName").value=S.cfg.name||"";$("cGoal").value=S.en.goal||1500;$("cBase").value=S.en.base||0;
   $("lastBackup").textContent=S.lastBackup?"Son yedek: "+S.lastBackup:"Henüz yedek alınmadı.";
 }
 function bindSet(){
@@ -1437,7 +1455,7 @@ function conceptFeedback(s){
 function noteEditor(s,o){ o=o||{}; const n=scopeGet(s,"n"), f=scopeGet(s,"fb");
   return `<div class="ne">
     <textarea data-ns="${esc(s)}" placeholder="${esc(o.ph||"3 cümle: Ne öğrendim? Nasıl çalışıyor? Nerede kullanırım (BayiAI / staj)?")}">${esc(n)}</textarea>
-    <div class="row"><button class="small" data-act="save" data-s="${esc(s)}">Kaydet</button><button class="small primary" data-act="ai" data-s="${esc(s)}">AI Mentora Denetlet (Prompt Kopyala)</button><button class="small ghost" data-act="chk" data-s="${esc(s)}">Hızlı kavram kontrolü</button></div>
+    <div class="row"><button class="small" data-act="save" data-s="${esc(s)}">Kaydet</button><button class="small primary" data-act="ai" data-s="${esc(s)}">${aiOn()?"AI Mentora Denetlet":"AI Mentora Denetlet (Prompt Kopyala)"}</button>${aiOn()?`<button class="small ghost" data-act="cp" data-s="${esc(s)}">Prompt kopyala</button>`:""}<button class="small ghost" data-act="chk" data-s="${esc(s)}">Hızlı kavram kontrolü</button></div>
     <div data-fo="${esc(s)}"></div>
     <label class="f">AI Denetçi Geri Bildirimi (Eksikler & Mülakat Notu)<textarea data-fs="${esc(s)}" placeholder="AI'dan gelen cevabı buraya yapıştır ve sakla…" style="min-height:${f?90:44}px">${esc(f)}</textarea></label>
   </div>`; }
@@ -1458,7 +1476,8 @@ function bindNotes(){
     else if(t.dataset.fs!==undefined) scopeSet(t.dataset.fs,"fb",t.value);});
   document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const s=b.dataset.s,a=b.dataset.act;
     if(a==="save"){ save(); toast("Not kaydedildi"); NOTE_RERENDER(); }
-    else if(a==="ai"){ if(!scopeGet(s,"n").trim()){toast("Önce notunu yaz");return;} copyText(mentorPrompt(s),"Denetim promptu kopyalandı, AI sohbetine yapıştır!"); }
+    else if(a==="ai"){ if(!scopeGet(s,"n").trim()){toast("Önce notunu yaz");return;} if(aiOn()) aiAudit(s,b); else copyText(mentorPrompt(s),"Denetim promptu kopyalandı, AI sohbetine yapıştır!"); }
+    else if(a==="cp"){ if(!scopeGet(s,"n").trim()){toast("Önce notunu yaz");return;} copyText(mentorPrompt(s),"Denetim promptu kopyalandı, AI sohbetine yapıştır!"); }
     else if(a==="chk"){ const o=[...document.querySelectorAll("[data-fo]")].find(x=>x.dataset.fo===s); if(o) o.innerHTML=o.innerHTML?"":conceptFeedback(s); }
     else if(a==="cards"){ addCards(b.dataset.ids.split(",")); b.disabled=true; }
   });
@@ -1696,6 +1715,106 @@ function bindEval(){
   $("evAI").onclick=()=>copyText(evalPrompt($("evName").value.trim(),$("evDesc").value.trim()),"Değerlendirme sorusu kopyalandı: AI sohbetine yapıştır, ekran görüntüsünü ekle");
 }
 
+
+/* ============================================================
+   YAPAY ZEKÂ (Gemini API · anahtar sadece bu cihazda)
+   ============================================================ */
+const AIKEY=KEY+"_aikey";
+const aiOn=()=>!!localStorage.getItem(AIKEY);
+const aiModel=()=>S.cfg.aiModel||"gemini-flash-latest";
+function aiSystem(){
+  const k=TODAY(), ph=phaseOf(k);
+  const act=allCourses().filter(c=>cst(c.id).st==="Devam Ediyor").map(c=>c.name).join("; ")||"yok";
+  return `Sen kıdemli bir yazılım mühendisi, staj mülakatçısı ve kişisel mentorsun. Türkçe, net, samimi ve dürüst konuş; gereksiz övgü yapma. Kısa başlıklar ve maddeler kullan, toplam 250–400 kelimeyi geçme.
+Öğrenci: Yazılım Mühendisliği 4. sınıf (Fırat Üniversitesi). Hedef: Yaz 2027 stajı (Baykar, ASELSAN, bankalar), backend (C#/.NET, Python/FastAPI, SQL) ve yapay zekâ entegrasyonu. İngilizce A1, Bahar 2027'de Erasmus dil sınavına girecek.
+Projeler: BayiAI (C#/.NET 10, WinForms+DevExpress, SQL Server, EF Core, Gemini+Ollama, 293 test, katmanlı mimari, Strategy/Decorator/Template/Factory desenleri), Okutio (React/TS/Supabase), Travixx (Flutter), BlockSentinel (TEKNOFEST 2025, CAN-Bus, 11 kişilik takım lideri). Bahar'da FastAPI+PostgreSQL ile Canlı Filo Takip Platformu.
+Bugün ${fmtL(k)}, dönem: ${ph.name}. Finaller ${fmt(D.FINALS)}–${fmt(D.FINALS_END)}, Faz 2 kampı ${fmt(D.CAMP)}–${fmt(D.CAMP_END)}. Devam eden kurslar: ${act}.
+Kurallar: okul ve finaller önceliklidir; yeni iş önerirken mevcut planı şişirme. Örnekleri mümkünse BayiAI'dan ver.`;
+}
+async function gemini(prompt,img,hist){
+  const key=localStorage.getItem(AIKEY); if(!key) throw new Error("Önce Ayarlar'dan Gemini anahtarını gir.");
+  if(!navigator.onLine) throw new Error("İnternet yok. Prompt'u kopyalayıp sonra sorabilirsin.");
+  const parts=[{text:prompt}]; if(img) parts.push({inline_data:{mime_type:img.mime,data:img.data}});
+  const contents=(hist||[]).flatMap(h=>[{role:"user",parts:[{text:h.q}]},{role:"model",parts:[{text:h.a}]}]).concat([{role:"user",parts}]);
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(aiModel())}:generateContent`,{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+    body:JSON.stringify({systemInstruction:{parts:[{text:aiSystem()}]},contents,generationConfig:{temperature:0.5,maxOutputTokens:2048}})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){ const m=(j.error&&j.error.message)||("HTTP "+r.status);
+    if(r.status===400&&/API key/i.test(m)) throw new Error("Anahtar geçersiz. Ayarlar'da kontrol et.");
+    if(r.status===429) throw new Error("Ücretsiz kota doldu. Biraz bekle ya da yarın dene.");
+    if(r.status===404) throw new Error("Model bulunamadı ("+aiModel()+"). Ayarlar → 'Modelleri getir' ile başka model seç.");
+    if(r.status===403) throw new Error("Anahtarın bu API'ye izni yok (AI Studio'da kısıtlamaları kontrol et).");
+    throw new Error(m); }
+  const c=j.candidates&&j.candidates[0]; const t=c&&c.content&&c.content.parts?c.content.parts.map(p=>p.text||"").join(""):"";
+  if(!t) throw new Error(c&&c.finishReason?"Cevap üretilmedi ("+c.finishReason+").":"Boş cevap geldi.");
+  return t.trim(); }
+function md(t){ let h=esc(t);
+  h=h.replace(/^### (.*)$/gm,"<b>$1</b>").replace(/^## (.*)$/gm,"<b>$1</b>").replace(/^# (.*)$/gm,"<b>$1</b>")
+     .replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`]+)`/g,"<code>$1</code>")
+     .replace(/^\s*[-*] (.*)$/gm,"• $1").replace(/\n/g,"<br>");
+  return `<div class="aiout">${h}</div>`; }
+function readImage(file){ return new Promise((res,rej)=>{ if(!file) return res(null);
+  const fr=new FileReader(); fr.onerror=()=>rej(new Error("Görsel okunamadı")); fr.onload=()=>{ const im=new Image(); im.onload=()=>{
+    const sc=Math.min(1,1400/Math.max(im.width,im.height)); const cv=document.createElement("canvas"); cv.width=Math.round(im.width*sc); cv.height=Math.round(im.height*sc);
+    cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); res({mime:"image/jpeg",data:cv.toDataURL("image/jpeg",0.85).split(",")[1]}); };
+    im.onerror=()=>rej(new Error("Görsel açılamadı")); im.src=fr.result; }; fr.readAsDataURL(file); }); }
+async function busy(btn,fn){ const t=btn.textContent; btn.disabled=true; btn.textContent="Düşünüyor…"; try{ await fn(); } catch(e){ toast(e.message||String(e)); } finally{ btn.disabled=false; btn.textContent=t; } }
+
+// Not editöründeki "AI Mentora Denetlet": anahtar varsa doğrudan sorar
+async function aiAudit(s,btn){
+  await busy(btn,async()=>{ const ans=await gemini(mentorPrompt(s));
+    const prev=scopeGet(s,"fb"); const v=`— ${fmt(TODAY())} · AI Mentor —\n${ans}`+(prev?"\n\n"+prev:"");
+    scopeSet(s,"fb",v);
+    const ta=[...document.querySelectorAll("[data-fs]")].find(x=>x.dataset.fs===s); if(ta){ ta.value=v; ta.style.minHeight="220px"; }
+    const o=[...document.querySelectorAll("[data-fo]")].find(x=>x.dataset.fo===s); if(o) o.innerHTML=md(ans);
+    toast("AI denetimi geldi ve kaydedildi"); }); }
+
+// Mentora sor (Bugün sekmesi)
+async function askMentor(btn){
+  const q=$("mQ").value.trim(); const f=$("mImg").files[0]; if(!q&&!f){toast("Sorunu yaz");return;}
+  if(!aiOn()){ copyText(`${aiSystem()}\n\nSorum: ${q}`,"Anahtar yok: soru kopyalandı, AI sohbetine yapıştır"); return; }
+  await busy(btn,async()=>{ const img=await readImage(f); const hist=(S.chat||[]).slice(-3);
+    const a=await gemini(q||"Bu görseli planıma göre değerlendir.",img,hist);
+    S.chat=(S.chat||[]).concat([{d:TODAY(),q:q||"(görsel)",a}]).slice(-30); save(); $("mQ").value=""; $("mImg").value=""; renderMentor(); }); }
+function renderMentor(){
+  $("mState").textContent=aiOn()?"Gemini bağlı · "+aiModel():"Anahtar yok: soru kopyalanır";
+  $("mState").className="pill "+(aiOn()?"ok":"");
+  $("mLog").innerHTML=(S.chat||[]).slice(-5).reverse().map((c,i)=>`<details ${i===0?"open":""} class="mlog"><summary class="small"><b>${esc(c.q.slice(0,90))}</b> <span class="muted">· ${fmt(c.d)}</span></summary>${md(c.a)}</details>`).join("");
+}
+
+// Kurs değerlendirme: ekran görüntüsüyle
+async function aiEval(btn){
+  const name=$("evName").value.trim(), desc=$("evDesc").value.trim(), f=$("evImg").files[0];
+  if(!name&&!desc&&!f){toast("Kurs adı, açıklama ya da ekran görüntüsü ekle");return;}
+  if(!aiOn()){ copyText(evalPrompt(name,desc),"Değerlendirme sorusu kopyalandı: AI sohbetine yapıştır, ekran görüntüsünü ekle"); return; }
+  await busy(btn,async()=>{ const img=await readImage(f);
+    const a=await gemini(evalPrompt(name,desc)+`\n\nCevabının EN SONUNA tam olarak şu iki satırı ekle:\nKURS: <kursun tam adı>\nKARAR: <Şimdi al | Sonraya bırak | Alma>`,img);
+    const kn=(a.match(/KURS:\s*(.+)/i)||[])[1], kr=((a.match(/KARAR:\s*(.+)/i)||[])[1]||"").trim();
+    const body=a.replace(/\n?KURS:.*$/im,"").replace(/\n?KARAR:.*$/im,"").trim();
+    const st=/şimdi/i.test(kr)?"Devam Ediyor":/sonra/i.test(kr)?"Sırada":"";
+    $("evOut").innerHTML=`<div class="fb"><div class="row between"><b>AI kararı: ${esc(kr||"?")}</b><span class="pill ${st==="Devam Ediyor"?"ok":st?"acc":"bad"}">Gemini</span></div>${md(body)}
+      <div class="row"><button class="small ${st?"primary":"ghost"}" id="evAdd2">${st?"Listeye ekle ("+st+")":"Yine de ekle (Sırada)"}</button></div></div>`;
+    $("evAdd2").onclick=()=>{const id="u"+Date.now();const nm=(kn||name||"Yeni kurs").trim();
+      S.learn.custom.push({id,name:nm,prov:"",cat:/ai|yapay|llm|agent/i.test(nm+body)?"AI":/cloud|aws|azure|bulut/i.test(nm)?"Cloud":/siber|security|güvenlik/i.test(nm)?"Siber":"Backend",link:/^https?:\/\//.test(desc)?desc.split(/\s/)[0]:"",cert:"",why:body.split("\n").find(x=>x.trim())||"",mods:[],st:st||"Sırada"});
+      cst(id).st=st||"Sırada";save();$("evName").value=$("evDesc").value="";$("evImg").value="";$("evOut").innerHTML="";openC.add(id);renderLearn();toast("Kurs listeye eklendi");}; }); }
+
+// Ayarlar: anahtar, model
+function renderAiSet(){
+  $("aiKey").value=""; $("aiKey").placeholder=aiOn()?"Kayıtlı (•••• "+localStorage.getItem(AIKEY).slice(-4)+")":"AIza… ile başlayan anahtar";
+  $("aiModelSel").innerHTML=[...new Set([aiModel(),"gemini-flash-latest","gemini-2.5-flash","gemini-2.5-flash-lite",...(S.cfg.aiModels||[])])].map(m=>`<option ${m===aiModel()?"selected":""}>${esc(m)}</option>`).join("");
+  $("aiStat").textContent=aiOn()?"Bağlı":"Bağlı değil"; $("aiStat").className="pill "+(aiOn()?"ok":"warn"); }
+function bindAi(){
+  $("aiSave").onclick=()=>{const v=$("aiKey").value.trim(); if(!v){toast("Anahtarı yapıştır");return;} if(!/^[A-Za-z0-9_\-]{30,}$/.test(v)){toast("Bu bir Gemini anahtarına benzemiyor");return;} localStorage.setItem(AIKEY,v); renderAiSet(); toast("Anahtar bu cihaza kaydedildi"); };
+  $("aiDel").onclick=()=>{ if(!confirm("Anahtar bu cihazdan silinsin mi?"))return; localStorage.removeItem(AIKEY); renderAiSet(); toast("Anahtar silindi"); };
+  $("aiModelSel").onchange=()=>{S.cfg.aiModel=$("aiModelSel").value;save();};
+  $("aiTest").onclick=ev=>busy(ev.target,async()=>{const a=await gemini("Tek cümleyle: bağlantı çalışıyor mu? Bana bugün için 1 cümlelik motivasyon ver.");toast("Çalışıyor ✓");$("aiTestOut").innerHTML=md(a);});
+  $("aiList").onclick=ev=>busy(ev.target,async()=>{const key=localStorage.getItem(AIKEY);if(!key)throw new Error("Önce anahtarı kaydet");
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",{headers:{"x-goog-api-key":key}});const j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||"Liste alınamadı");
+    S.cfg.aiModels=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes("generateContent")&&/gemini/.test(m.name)&&!/(embedding|image|tts|audio|live)/.test(m.name)).map(m=>m.name.replace("models/",""));save();renderAiSet();toast(S.cfg.aiModels.length+" model bulundu");});
+  $("mAsk").onclick=ev=>askMentor(ev.target);
+  $("evAI").onclick=ev=>aiEval(ev.target);
+}
+
 /* ============================================================
    SEKME, TEMA, BAŞLANGIÇ
    ============================================================ */
@@ -1706,7 +1825,7 @@ function renderAll(){renderCountdowns();const t=(location.hash||"#today").slice(
 $("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)tab(b.dataset.t);});
 $("themeBtn").onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";localStorage.setItem(KEY+"_theme",r.dataset.theme);};
 (()=>{const t=localStorage.getItem(KEY+"_theme");if(t)document.documentElement.dataset.theme=t;})();
-bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();
+bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindAi();
 renderAll();
 // gece yarısı geçince günü yenile
 let lastDay=TODAY();setInterval(()=>{if(TODAY()!==lastDay){if(view===lastDay)view=TODAY();lastDay=TODAY();renderAll();}},60000);
