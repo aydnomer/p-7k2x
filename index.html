@@ -3346,7 +3346,7 @@ LG(/hata defteri'nden bugün gelen/i,
 {m:/[\s\S]/, f:genericGuide},
 
 ];
-function guideFor(t,b){if(b&&b.a==="eng")return null;for(const x of GUIDES){const r=x.m.exec(t||"");if(r)return x.f?x.f(r,t,b):x.g;}return genericGuide(null,t,b);}
+function guideFor(t,b){if(b&&!(b.a==="code"||b.a==="algo"||/rest ile websocket/i.test(t||"")))return null;for(const x of GUIDES){const r=x.m.exec(t||"");if(r)return x.f?x.f(r,t,b):x.g;}return genericGuide(null,t,b);}
 
 function kgInline(t){return esc(t).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>");}
 function kgBox(b){
