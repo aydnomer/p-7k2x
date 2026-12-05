@@ -131,6 +131,7 @@ body.locked>header,body.locked>main,body.locked>nav,body.locked>.toast~*:not(#lo
 #lock{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;padding:20px}
 #lock .box{width:100%;max-width:360px;display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
 #lock input{font-size:1.1rem;text-align:center;letter-spacing:.15em}
+.lg summary{cursor:pointer;font-size:.8rem;color:var(--acc);margin-top:4px;font-weight:600}
 .copybox{white-space:pre-wrap;font-size:.86rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .btn.small,button.small{min-height:30px;padding:4px 10px;font-size:.8rem}
@@ -421,7 +422,7 @@ nav.tabs button{min-width:58px}
       <div class="row"><button class="primary" id="expBtn">JSON indir</button><label class="btn">JSON yükle<input type="file" id="impFile" accept="application/json" class="hide"></label><button class="danger" id="resetBtn">Her şeyi sıfırla</button></div>
       <div class="small muted" id="lastBackup" style="margin-top:6px"></div>
     </div>
-    <div class="card small muted">Sürüm 2.2 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
+    <div class="card small muted">Sürüm 2.3 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
   </section>
 </main>
 
@@ -829,7 +830,7 @@ const DEF = () => ({
   v:1, checks:{}, notes:{}, mode:{}, fixed:{}, eod:{}, inbox:[],
   apps:DEFAULT_APPS.map((a,i)=>({id:"a"+i,name:a[0],type:a[1],deadline:a[2],target:a[3],req:a[4],est:a[5],link:a[6],notes:a[7],status:"Hazırlanıyor"})),
   errors:[], kpi:{}, reviews:{}, li:{setup:{},weeks:{}}, ef:[],
-  fb:{}, chat:[], learn:{c:{},custom:[]}, proj:{}, projCustom:[], en:{words:{},units:{},night:{},base:0,goal:1500},
+  fb:{}, chat:[], guides:{}, learn:{c:{},custom:[]}, proj:{}, projCustom:[], en:{words:{},units:{},night:{},base:0,goal:1500},
   cfg:{name:"",aiModel:"",aiModels:[],finals:{mikro:"",ntp:"",sayisal:"",pd:""},vize:{mikro:"",ntp:"",sayisal:"",pd:""},vw:40,pass:50,fmin:50,ntp:"",devx:"",erasmus:"",erasmusApp:"",
        gno:{cur:"",total:"",basis:"akts",rows:{mikro:{old:"",exp:"CC"},ntp:{old:"",exp:"CC"},sayisal:{old:"",exp:"CC"},pd:{old:"",exp:"CC"}}},
        spring:[]},
@@ -1111,6 +1112,7 @@ function renderToday(){
         ${b.s?`<div class="small" style="white-space:pre-line">${esc(b.s)}</div>`:""}
         ${b.o?`<div class="out"><b>Oturum sonu:</b> ${esc(b.o)}</div>`:""}
         ${b.why?`<div class="why">Neden: ${esc(b.why)}</div>`:""}
+        ${learnBox(b.t,b.s,b.why)}
         <details ${nt[b.id]||(S.fb[k]||{})[b.id]?"open":""}><summary>Ne yaptım / Ne öğrendim${nt[b.id]?' <span class="pill ok">Not eklendi</span>':""}${(S.fb[k]||{})[b.id]?' <span class="pill acc">AI notu</span>':""}</summary>${noteEditor("d|"+k+"|"+b.id,{ph:"Ne yaptım (commit linki, puan, soru sayısı) + ne öğrendim (3 cümle: ne, nasıl çalışıyor, nerede kullanırım)"})}</details>
       </div></div>`;
   }).join("");
@@ -1530,6 +1532,7 @@ function renderLearn(){
         <label class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:8px"><input type="checkbox" data-md="${esc(mk)}" ${ms.d?"checked":""} style="width:20px;height:20px;min-height:0;margin-top:2px">
         <span style="flex:1"><span class="mt">${esc(m.t)}</span> <span class="small muted">${m.dur?m.dur+" dk":""}${m.opt?" · isteğe bağlı":""}${ms.d&&ms.d!=="2026-11-01"?" · "+fmt(ms.d):""}</span>${hasN?' <span class="pill ok">Not eklendi</span>':""}${ms.fb?' <span class="pill acc">AI notu</span>':""}
         ${m.tip?`<div class="small muted">Odak: ${esc(m.tip)}</div>`:""}</span></label>
+        ${learnBox(c.name+" → "+m.t,m.tip,c.why,m.c)}
         <details ${openM.has(mk)?"open":""} data-om="${esc(mk)}"><summary>Bu modülde ne öğrendim?</summary>${noteEditor("m|"+mk)}</details></div>`;}).join("");
     return `<details class="course card" ${open?"open":""} data-oc="${esc(c.id)}">
       <summary><div class="row between" style="flex-wrap:nowrap"><div><b>${esc(c.name)}</b><div class="small muted">${esc(c.prov||"")}${c.cat?" · "+esc(c.cat):""}${c.when?" · "+esc(c.when):""}</div></div>
@@ -1873,6 +1876,41 @@ function bindLock(){
   if(lkGet()&&sessionStorage.getItem(LKS)==="1") lkOpen(); else lkShow();
 }
 
+
+/* ============================================================
+   "NE ÖĞRENMELİYİM?" REHBERİ (görev + modül)
+   ============================================================ */
+const GCTX={};
+const gKey=t=>nrm(t).trim().replace(/[^a-z0-9]+/g,"-").slice(0,80);
+function guidePrompt(c){ return `${whoAmI()} Şu görevi yapacağım: "${c.title}".${c.sub?` Açıklama: ${c.sub}.`:""}${c.why?` Amacı: ${c.why}.`:""}
+Bu görevi yaparken neyi, hangi sırayla öğrenmem gerektiğini detaylı anlat. Başlıklar:
+1) Özü: bu görev ne ve neden önemli (2–3 cümle).
+2) Adım adım: 5–8 adım; her adımda ne yapacağım, neyi öğrenmeliyim ve neden önemli.
+3) Bilmem gereken kavramlar: her biri 1–2 cümle.
+4) Sık yapılan hatalar ve nasıl kaçınırım.
+5) Gerçek hayatta / BayiAI'da nerede işime yarar.
+6) Staj mülakatında nasıl sorulur: 2 soru + kısa örnek cevap.
+7) Bitti kontrolü: kendime soracağım 3 soru.
+Türkçe, net, 400–600 kelime.`; }
+function learnBox(title,sub,why,ids){
+  const k=gKey(title); GCTX[k]={title,sub,why};
+  const found=(ids&&ids.length?ids:detect(title+" "+(sub||"")+" "+(why||""))).filter(i=>CON[i]);
+  const g=S.guides[k];
+  const items=found.map(i=>{const c=CON[i];return `<div class="fbi ok"><b>${esc(c.n)}</b><div class="small">${esc(c.a)}</div><div class="small muted">Neden önemli: ${esc(c.why)}</div><div class="small">Mülakatta: <i>${esc(c.q)}</i></div></div>`;}).join("");
+  return `<details class="lg" ${g?"":""}><summary>📘 Ne öğrenmeliyim?${g?' <span class="pill acc">rehber hazır</span>':""}</summary>
+    <div class="ne">${items?`<div class="small"><b>Bu görevde öne çıkan kavramlar</b></div>${items}`:`<div class="small muted">Bu görev için hazır kavram kartı yok. Detaylı rehber için aşağıdaki düğmeyi kullan.</div>`}
+    <div class="row"><button class="small primary" data-gd="${esc(k)}">${g?"Rehberi yenile":"Adım adım rehber oluştur"}${aiOn()?"":" (prompt kopyala)"}</button>${g?`<button class="small ghost" data-gx="${esc(k)}">Rehberi sil</button>`:""}</div>
+    <div data-go="${esc(k)}">${g?`<div class="small muted">${fmt(g.d)} tarihli rehber</div>`+md(g.t):""}</div></div></details>`; }
+function bindGuide(){
+  document.addEventListener("click",ev=>{const b=ev.target.closest("[data-gd],[data-gx]");if(!b)return;
+    if(b.dataset.gx){ delete S.guides[b.dataset.gx]; save(); NOTE_RERENDER(); return; }
+    const k=b.dataset.gd, c=GCTX[k]; if(!c) return;
+    if(!aiOn()){ copyText(guidePrompt(c),"Rehber sorusu kopyalandı, AI sohbetine yapıştır"); return; }
+    busy(b,async()=>{ const t=await gemini(guidePrompt(c)); S.guides[k]={d:TODAY(),t}; save();
+      const o=[...document.querySelectorAll("[data-go]")].find(x=>x.dataset.go===k); if(o) o.innerHTML=`<div class="small muted">${fmt(TODAY())} tarihli rehber</div>`+md(t);
+      toast("Rehber hazır ve kaydedildi"); }); });
+}
+
 /* ============================================================
    SEKME, TEMA, BAŞLANGIÇ
    ============================================================ */
@@ -1883,7 +1921,7 @@ function renderAll(){renderCountdowns();const t=(location.hash||"#today").slice(
 $("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)tab(b.dataset.t);});
 $("themeBtn").onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";localStorage.setItem(KEY+"_theme",r.dataset.theme);};
 (()=>{const t=localStorage.getItem(KEY+"_theme");if(t)document.documentElement.dataset.theme=t;})();
-bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindAi();bindLock();
+bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindAi();bindLock();bindGuide();
 renderAll();
 // gece yarısı geçince günü yenile
 let lastDay=TODAY();setInterval(()=>{if(TODAY()!==lastDay){if(view===lastDay)view=TODAY();lastDay=TODAY();renderAll();}},60000);
