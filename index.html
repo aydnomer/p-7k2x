@@ -1804,7 +1804,7 @@ function renderAiSet(){
   $("aiModelSel").innerHTML=[...new Set([aiModel(),"gemini-flash-latest","gemini-2.5-flash","gemini-2.5-flash-lite",...(S.cfg.aiModels||[])])].map(m=>`<option ${m===aiModel()?"selected":""}>${esc(m)}</option>`).join("");
   $("aiStat").textContent=aiOn()?"Bağlı":"Bağlı değil"; $("aiStat").className="pill "+(aiOn()?"ok":"warn"); }
 function bindAi(){
-  $("aiSave").onclick=()=>{const v=$("aiKey").value.trim(); if(!v){toast("Anahtarı yapıştır");return;} if(!/^[A-Za-z0-9_\-]{30,}$/.test(v)){toast("Bu bir Gemini anahtarına benzemiyor");return;} localStorage.setItem(AIKEY,v); renderAiSet(); toast("Anahtar bu cihaza kaydedildi"); };
+  $("aiSave").onclick=()=>{const v=$("aiKey").value.replace(/[\s"'`]/g,""); if(!v){toast("Anahtarı yapıştır");return;} if(v.includes("...")||v.includes("…")||v.length<20){toast("Bu kısaltılmış görünüyor: listede kopyala simgesine bas, tam anahtarı yapıştır");return;} localStorage.setItem(AIKEY,v); renderAiSet(); toast("Anahtar bu cihaza kaydedildi"); };
   $("aiDel").onclick=()=>{ if(!confirm("Anahtar bu cihazdan silinsin mi?"))return; localStorage.removeItem(AIKEY); renderAiSet(); toast("Anahtar silindi"); };
   $("aiModelSel").onchange=()=>{S.cfg.aiModel=$("aiModelSel").value;save();};
   $("aiTest").onclick=ev=>busy(ev.target,async()=>{const a=await gemini("Tek cümleyle: bağlantı çalışıyor mu? Bana bugün için 1 cümlelik motivasyon ver.");toast("Çalışıyor ✓");$("aiTestOut").innerHTML=md(a);});
