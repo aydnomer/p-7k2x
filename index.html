@@ -100,6 +100,35 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .toast.on{opacity:1}
 .app-item{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--card);display:grid;gap:6px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--c)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid}
+.stat b{font-size:1.3rem;font-variant-numeric:tabular-nums}.stat span{font-size:.78rem;color:var(--muted)}
+details.course>summary,details.card>summary{list-style:none;cursor:pointer}
+details.course>summary::-webkit-details-marker,details.card>summary::-webkit-details-marker{display:none}
+.mod{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.mod.done .mt{text-decoration:line-through;opacity:.65}
+.mod details summary,.ne+summary{cursor:pointer;font-size:.8rem;color:var(--acc);margin-top:4px}
+.ne{display:grid;gap:6px;margin-top:6px}
+.ne textarea{min-height:56px;font-size:.88rem}
+.fb{display:grid;gap:6px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);margin-top:4px}
+.fbi{border-left:3px solid var(--line);padding:4px 8px;display:grid;gap:2px}
+.fbi.ok{border-color:var(--ok)}.fbi.miss{border-color:var(--warn)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{min-height:28px;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--muted)}
+.chip.on{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.cardk{box-shadow:inset 0 0 0 1.5px var(--warn)}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:5px}
+.unit{min-height:34px;padding:0;font:600 .78rem var(--mono)}
+.unit.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.unit.plan{box-shadow:inset 0 0 0 2px var(--acc)}
+.hm{display:inline-block;width:18px;height:18px;border-radius:4px;margin-right:3px;background:var(--soft);border:1px solid var(--line)}
+.hm.l1{background:color-mix(in srgb,var(--eng) 35%,transparent)}.hm.l2{background:color-mix(in srgb,var(--eng) 65%,transparent)}.hm.l3{background:var(--eng)}
+.tot{display:grid;gap:4px;margin-bottom:10px}
+.copybox{white-space:pre-wrap;font-size:.86rem;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.btn.small,button.small{min-height:30px;padding:4px 10px;font-size:.8rem}
+nav.tabs{scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{min-width:58px}
 @media(max-width:560px){.three{grid-template-columns:1fr}.hide-sm{display:none}}
 </style>
 </head>
@@ -134,6 +163,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     </div>
     <div id="dayBanners" class="list"></div>
     <div class="card" id="dayNote"></div>
+    <div id="dayCourses"></div>
     <div class="three" id="threeFixed"></div>
     <div class="list" id="blocks"></div>
     <div class="card">
@@ -152,6 +182,59 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="row between"><h2 id="weekTitle">Hafta</h2>
       <div class="row"><button class="ghost" id="prevWeek">‹</button><button class="ghost" id="thisWeek">Bu hafta</button><button class="ghost" id="nextWeek">›</button></div></div>
     <div id="weekBody" class="list"></div>
+  </section>
+
+  <!-- PAZAR -->
+  <!-- KURSLAR -->
+  <section id="t-learn" class="sec hide">
+    <div class="card"><div class="row between"><h2>Kurs & Sertifika Merkezi</h2></div>
+      <div class="stats" id="lSum" style="margin-top:8px"></div>
+      <p class="small muted" style="margin:8px 0 0">Kural: aynı anda en fazla 2 kurs "Devam Ediyor". Her modül bitince 3 cümle yaz (ne, nasıl çalışıyor, nerede kullanırım), sonra <b>Hızlı kavram kontrolü</b> ya da <b>AI Mentora Denetlet</b>. Sertifika CV'de tek satırdır; asıl değer, mülakatta anlatabilmen.</p>
+    </div>
+    <div id="lWarn"></div>
+    <div class="card"><h3>Bu kurs işime yarar mı?</h3>
+      <p class="small muted" style="margin:4px 0 8px">Instagram'da, LinkedIn'de gördüğün bir kursun adını ve açıklamasını yapıştır. Ekran görüntüsü varsa "AI'a değerlendirt" ile kopyalanan soruyu AI sohbetine yapıştırıp görüntüyü de ekle.</p>
+      <div class="grid"><input id="evName" placeholder="Kurs adı (ör. Google Data Analytics, Udemy Docker…)"><textarea id="evDesc" placeholder="Açıklama, link, süre, ücret, sertifika bilgisi (ne biliyorsan)"></textarea></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="evRun">Hızlı değerlendir</button><button id="evAI">AI'a değerlendirt (prompt kopyala)</button></div>
+      <div id="evOut"></div>
+    </div>
+    <div class="row" id="lFilter"></div>
+    <div class="list" id="lList"></div>
+    <details class="card"><summary><b>+ Yeni kurs ekle</b></summary>
+      <div class="grid g2" style="margin-top:8px">
+        <label class="f">Kurs adı<input id="lName"></label><label class="f">Platform<input id="lProv" placeholder="Udemy, Coursera, BTK…"></label>
+        <label class="f">Kategori<select id="lCat"></select></label><label class="f">Durum<select id="lSt"></select></label>
+        <label class="f">Link<input id="lLink" placeholder="https://…"></label><label class="f">Sertifika<input id="lCert" placeholder="Var mı, nerede görünür?"></label>
+      </div>
+      <label class="f" style="margin-top:8px">Modüller (her satıra bir tane; boş bırakırsan % ile takip edilir)<textarea id="lMods"></textarea></label>
+      <button class="primary" id="lAdd" style="margin-top:8px">Ekle</button>
+    </details>
+    <div class="card"><div class="row between"><h3>Mülakat kavram haritası</h3><span class="pill" id="cmPill"></span></div>
+      <p class="small muted" style="margin:4px 0 8px">Yeşil: notlarında en az bir kez geçmiş. Turuncu çerçeve: Hata Defteri'nde kartı var. Bir kavrama dokun: açıklaması, ne işe yaradığı ve mülakat sorusu açılır.</p>
+      <div id="cMap"></div><div id="cDetail"></div>
+    </div>
+  </section>
+
+  <!-- PROJELER -->
+  <section id="t-proj" class="sec hide">
+    <div class="card"><h2>Projeler · geliştirme atölyesi</h2>
+      <p class="small muted" style="margin:4px 0 0">Her proje için kalan işler ve bir <b>mülakat kartı</b>: çözülen sorun, mimari karar, sayıyla sonuç. Kart dolunca "30 sn'lik anlatımı kopyala" ile sesli prova yap.</p>
+      <div class="small" id="pSum" style="margin-top:6px"></div></div>
+    <div class="list" id="pList"></div>
+    <div class="card"><div class="row" style="flex-wrap:nowrap"><input id="pNewName" placeholder="Yeni proje adı"><button id="pNew" class="primary">Proje ekle</button></div></div>
+  </section>
+
+  <!-- İNGİLİZCE -->
+  <section id="t-eng" class="sec hide">
+    <div class="card"><h2>İngilizce · gece 00:00–00:45</h2><div class="small" id="enErasmus" style="margin-top:4px"></div></div>
+    <div class="card"><h3>Gece rutini (bugün)</h3><div class="list" id="enNight" style="margin-top:8px"></div>
+      <div class="row small" style="margin-top:8px"><a href="https://www.newsinlevels.com/" target="_blank" rel="noopener">News in Levels ↗</a><a href="https://www.bbc.co.uk/learningenglish/english/features/6-minute-english" target="_blank" rel="noopener">BBC 6 Minute English ↗</a></div>
+      <div style="margin-top:8px"><span class="small muted">Son 14 gece: </span><span id="enHeat"></span></div>
+      <p class="small muted" style="margin:6px 0 0">Üçü de işaretlenince Bugün sekmesindeki "Gece İngilizcesi" kendiliğinden işaretlenir.</p></div>
+    <div class="card"><h3>Anki kelime sayacı</h3><div id="enWords" style="margin-top:8px"></div>
+      <div class="row" style="margin-top:8px"><button class="primary" id="enAdd25">+25 Kelime Ekle</button><input id="enN" type="number" placeholder="Başka sayı" style="width:110px"><button id="enAddN">Ekle</button><button class="ghost small" id="enUndo">−25 geri al</button></div></div>
+    <div class="card"><h3>Essential Grammar in Use · ünite haritası</h3><div class="small" id="enUnitsSum" style="margin:6px 0 8px"></div><div class="units" id="enUnits"></div>
+      <p class="small muted" style="margin:8px 0 0">Mavi çerçeve: plana göre bugünkü ünite. Bitirdiğin üniteye dokun, yeşile döner.</p></div>
   </section>
 
   <!-- PAZAR -->
@@ -181,6 +264,10 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="row" style="margin-top:8px"><button class="primary" id="liSave">Kaydet</button><span class="small muted" id="liTotals"></span></div>
       <div class="tw" style="margin-top:8px"><table id="liTable"></table></div>
     </div>
+    <div class="card"><div class="row between"><h3>Bu haftanın LinkedIn görevi</h3><span class="pill" id="liWeekType"></span></div><div class="small" id="liWeekTask" style="margin-top:6px"></div></div>
+    <div class="card"><h3>Kopyalanabilir profil metinleri</h3>
+      <p class="small muted" style="margin:4px 0 8px">Profil: linkedin.com/in/omerfarukaydin. Kopyala, LinkedIn'e yapıştır, gerekirse düzelt.</p>
+      <div class="list" id="liTexts"></div></div>
   </section>
 
   <!-- BAŞVURULAR -->
@@ -229,6 +316,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
     <div class="row between"><h2 id="kpiTitle">KPI</h2>
       <div class="row"><button class="ghost" id="kpiPrev">‹</button><button class="ghost" id="kpiNow">Bu hafta</button><button class="ghost" id="kpiNext">›</button></div></div>
     <div class="note small">Otomatik sütunlar bu uygulamadaki işaretlerden hesaplanır. Elle girilenleri Pazar 20:00 değerlendirmesinde doldur. Üst üste 2 hafta kırmızı olan KPI, gelecek haftanın planını değiştirir.</div>
+    <div class="card"><h3>Toplam ilerleme ve kalan işler</h3><div id="kpiTotals" style="margin-top:10px"></div></div>
     <div class="card tw"><table class="kpi" id="kpiTable"></table></div>
     <div class="card">
       <h3>Haftalık değerlendirme</h3>
@@ -250,6 +338,11 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 
   <!-- AYARLAR -->
   <section id="t-set" class="sec hide">
+    <div class="card"><h3>Profil (sadece bu cihazda)</h3>
+      <p class="small muted" style="margin:4px 0 8px">Adın sadece AI'a kopyalanan denetim promptlarında kullanılır; repoya ya da internete gitmez.</p>
+      <div class="grid g2"><label class="f">Adın<input id="cName" placeholder="Ad Soyad"></label>
+        <label class="f">Anki kelime hedefi<input type="number" id="cGoal" min="100"></label>
+        <label class="f">Daha önce öğrendiğin kelime (başlangıç)<input type="number" id="cBase" min="0"></label></div></div>
     <div class="card">
       <h3>Final ve teslim tarihleri</h3>
       <p class="small muted" style="margin:4px 0 8px">Final haftasında "Bugün" sekmesi sınavı en yakın dersi otomatik öne alır.</p>
@@ -292,13 +385,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
       <div class="row"><button class="primary" id="expBtn">JSON indir</button><label class="btn">JSON yükle<input type="file" id="impFile" accept="application/json" class="hide"></label><button class="danger" id="resetBtn">Her şeyi sıfırla</button></div>
       <div class="small muted" id="lastBackup" style="margin-top:6px"></div>
     </div>
-    <div class="card small muted">Sürüm 1.0 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
+    <div class="card small muted">Sürüm 2.0 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
   </section>
 </main>
 
 <nav class="tabs" id="tabs">
   <button data-t="today" class="on"><span>☀</span>Bugün</button>
   <button data-t="week"><span>▦</span>Hafta</button>
+  <button data-t="learn"><span>🎓</span>Kurslar</button>
+  <button data-t="proj"><span>🛠</span>Projeler</button>
+  <button data-t="eng"><span>🗣</span>İngilizce</button>
   <button data-t="sunday"><span>✉</span>Pazar</button>
   <button data-t="apps"><span>⚑</span>Başvuru</button>
   <button data-t="errors"><span>✎</span>Hata</button>
@@ -475,8 +571,219 @@ const DEFAULT_APPS = [
  ["Baykar Güz 2027 dönemi / STM StarTeaM","İş Yeri Eğitimi (Güz 2027)","2027-07-15","2027-06-06","STM: GNO ≥ 2,50",1,"",""],
  ["ASELSAN a Yetenek 4","Yeni mezun","2027-08-15","2027-07-18","Son sınıf",1,"","Başvuru Temmuz–Ağustos, program Kasım."]
 ];
-const ERR_AREAS = ["Mikroişlemciler","Sayısal Tasarım","Programlama Dilleri","NTP / OOP","C# / .NET","SQL","Python","Algoritma","Sistem / Linux / ağ","İngilizce"];
+const ERR_AREAS = ["Mikroişlemciler","Sayısal Tasarım","Programlama Dilleri","NTP / OOP","C# / .NET","SQL","Python","Algoritma","Yapay zekâ","Web / API","Git / GitHub","Bulut","Siber güvenlik","Sistem / Linux / ağ","İngilizce"];
 const BOX = [1,3,7,14,30];
+
+/* ============================================================
+   ÖĞRENME: KAVRAM KÜTÜPHANESİ (mülakat odaklı)
+   ============================================================ */
+const FAM={sec:"Siber güvenlik",cloud:"Bulut",ai:"Yapay zekâ",cs:"C# / .NET",sql:"SQL",py:"Python",git:"Git / GitHub",web:"Web / API",algo:"Algoritma",mikro:"Mikroişlemciler (8051)"};
+const FAM_ERR={sec:"Siber güvenlik",cloud:"Bulut",ai:"Yapay zekâ",cs:"C# / .NET",sql:"SQL",py:"Python",git:"Git / GitHub",web:"Web / API",algo:"Algoritma",mikro:"Mikroişlemciler"};
+const C_=(id,f,n,kw,a,why,q)=>({id,f,n,kw,a,why,q});
+const CONCEPTS=[
+ // ---- Yapay zekâ
+ C_("agent","ai","AI ajanı (agent)",["agent","ajan"],"Hedefe ulaşmak için kendi başına plan yapan, araç (API, veritabanı) çağıran, sonucu değerlendirip sonraki adımı seçen LLM tabanlı sistem. Chatbot tek cevap verir; ajan döngüyle işi bitirir.","BayiAI'daki asistan stok sorgulayıp fatura taslağı çıkarabilseydi ajan olurdu; mülakatta somut örneğin bu.","Chatbot ile AI agent arasındaki fark nedir? Kendi projenden örnek ver."),
+ C_("tool","ai","Araç çağırma (tool / function calling)",["tool","function call","fonksiyon cag","arac cag","api cag"],"Model metin yerine 'şu fonksiyonu şu parametrelerle çağır' diye yapılandırılmış çıktı verir; uygulama fonksiyonu çalıştırır, sonucu modele geri verir.","LLM'i gerçek veriye (SQL, stok, hava durumu) bağlamanın standart yolu.","LLM'in veritabanındaki güncel stoğu söylemesini nasıl sağlarsın?"),
+ C_("plan","ai","Planlama ve ajan döngüsü (ReAct)",["react ajan","reason and act","reasoning","planla","dongu","loop","adim adim","alt gorev"],"Ajan düşün → eylem yap → sonucu gözlemle döngüsüyle çalışır; büyük görevi alt görevlere böler.","Ajanın neden yanlış adımda takılabileceğini ve nasıl sınırlandığını açıklamanı sağlar.","Bir ajan sonsuz döngüye girerse nasıl durdurursun?"),
+ C_("multi","ai","Çoklu ajan (multi-agent)",["multi-agent","multiagent","multi agent","coklu ajan","birden fazla ajan","orkestra"],"Farklı rollerdeki ajanların (araştırmacı, yazar, denetçi) birlikte çalışması; bir orkestratör işi dağıtır.","Büyük görevi bölmenin ve bir ajanın hatasını diğerine denetletmenin yolu.","Tek ajan yerine çoklu ajan ne zaman mantıklı?"),
+ C_("guard","ai","Güvenlik sınırları (guardrails) ve insan onayı",["guardrail","human-in-the-loop","human in the loop","insan onay","kullanici onay","yetki sinir"],"Ajanın yapabileceklerini sınırlamak: izinli araç listesi, kritik işlemde insan onayı, girdi/çıktı filtresi.","Fatura silme gibi geri alınamaz işlemlerde şart; kurumsal mülakatta mutlaka sorulur.","AI ajanının yanlışlıkla veri silmesini nasıl engellersin?"),
+ C_("aimldl","ai","Yapay zekâ ⊃ makine öğrenmesi ⊃ derin öğrenme",["makine ogren","machine learning","derin ogren","deep learning","neural","sinir ag"],"YZ geniş alan; makine öğrenmesi veriden kural öğrenen alt küme; derin öğrenme çok katmanlı sinir ağlarıyla yapılan makine öğrenmesi.","Temel kavram: karıştırmak mülakatta kötü izlenim bırakır.","Yapay zekâ, makine öğrenmesi ve derin öğrenme arasındaki ilişki nedir?"),
+ C_("sup","ai","Denetimli / denetimsiz öğrenme",["supervised","unsupervised","denetimli","denetimsiz","etiketli","label","siniflandir","classification","kumele","cluster","regresyon","regression"],"Denetimli: etiketli veriden tahmin (sınıflandırma, regresyon). Denetimsiz: etiketsiz veride yapı bulma (kümeleme).","'Bayi satış tahmini hangisi?' gibi sorulara zemin; Makine Öğrenmesi seçmelisinin ilk konusu.","Müşteri segmentasyonu hangi öğrenme türüdür, neden?"),
+ C_("overfit","ai","Aşırı öğrenme (overfitting) ve test seti",["overfit","asiri ogren","underfit","test seti","egitim seti","training set","validation","dogrulama seti"],"Model eğitim verisini ezberler, yeni veride kötüleşir. Çözüm: ayrı test seti, daha çok veri, düzenlileştirme, daha basit model.","ML mülakatlarının klasik ilk sorusu.","Model eğitimde %99, testte %60 başarı veriyor. Ne oluyor, ne yaparsın?"),
+ C_("nlpcv","ai","NLP ve bilgisayarlı görü",["nlp","dogal dil","natural language","computer vision","bilgisayarli goru","goruntu isle","goruntu tani"],"NLP metni, bilgisayarlı görü görüntüyü anlamlandırır; ikisi de çoğunlukla derin öğrenmeyle yapılır.","BayiAI'daki Türkçe sorgu anlama NLP'dir; Sayısal Görüntü İşleme seçmelisine bağlanır.","Projende NLP'yi nerede kullandın?"),
+ C_("ethics","ai","Önyargı (bias), etik ve veri gizliliği",["bias","onyargi","etik","ethic","gizlilik","privacy","kvkk","adil","seffaf"],"Model eğitim verisindeki önyargıyı tekrarlar; kişisel veri KVKK kapsamında korunur, gerekirse anonimleştirilir.","Bankalar ve savunma şirketleri bunu özellikle sorar.","Müşteri verisini bir LLM'e gönderirken nelere dikkat edersin?"),
+ C_("genai","ai","Üretken yapay zekâ ve LLM",["generative","uretken","llm","buyuk dil modeli","large language","gpt","gemini","transformer","ollama"],"LLM, metindeki bir sonraki token'ı tahmin eden büyük transformer modelidir; üretken YZ metin, görsel, kod üretir.","BayiAI'daki Gemini + Ollama (qwen2.5:3b) kullanımını bu dille anlatırsın: bulut model ile yerel model farkı.","LLM nasıl çalışır, bir cümleyle anlat. Yerel model ne zaman tercih edilir?"),
+ C_("prompt","ai","Prompt mühendisliği",["prompt","istem","few-shot","few shot","zero-shot","zero shot","system prompt","sistem mesaj","rol ver"],"Rol, bağlam, örnek (few-shot) ve çıktı formatı vererek modeli yönlendirmek.","BayiAI'da Türkçe sorgunun doğru cevaba dönmesi buna bağlı.","Modelin her zaman geçerli JSON döndürmesini nasıl sağlarsın?"),
+ C_("halluc","ai","Halüsinasyon",["halusinasyon","hallucinat","uydur","yanlis bilgi"],"Modelin emin görünerek yanlış bilgi üretmesi. Azaltmak için: RAG ile kaynak vermek, düşük temperature, çıktıyı doğrulamak.","Kurumsal kullanımda en çok sorulan risk.","LLM yanlış bir fatura tutarı uydurursa sistemin nasıl korunur?"),
+ C_("token","ai","Token, bağlam penceresi, temperature",["token","context window","baglam pencere","temperature","sicaklik"],"Token metin parçasıdır; bağlam penceresi modelin bir seferde gördüğü token sınırıdır; temperature çıktının rastgeleliğidir.","API maliyetinin ve uzun belge işleme sorunlarının temeli.","Uzun bir PDF bağlam penceresine sığmazsa ne yaparsın?"),
+ C_("rag","ai","RAG ve embedding",["rag","retrieval","embedding","vektor","vector","pgvector","semantic","anlamsal arama"],"Soru vektöre çevrilir, en benzer belgeler bulunur ve prompt'a eklenir; model kaynağa dayalı cevap verir.","Bahar projendeki RAG modülünün ta kendisi.","RAG neden çoğu zaman fine-tuning'den daha mantıklı?"),
+ // ---- C# / .NET
+ C_("oop","cs","OOP'nin 4 ilkesi",["kapsulle","encapsulation","kalitim","inheritance","polimorf","polymorph","cok bicim","soyutlama","abstraction"],"Kapsülleme (veriyi gizle), kalıtım (ortak davranışı devral), çok biçimlilik (aynı çağrı, farklı davranış), soyutlama (detayı gizle).","NTP dersinin ve her C# mülakatının ilk sorusu.","Polimorfizmi BayiAI'dan bir örnekle anlat."),
+ C_("iface","cs","Interface ve abstract class",["interface","arayuz","abstract","soyut sinif"],"Interface bir sözleşmedir, bir sınıf birden fazlasını uygular; abstract class ortak kod da taşır ama tek kalıtım vardır.","IAiProvider gibi yapıların neden interface olduğunu savunursun.","Ne zaman interface, ne zaman abstract class seçersin?"),
+ C_("di","cs","Dependency Injection ve yaşam süreleri",["dependency injection","bagimlilik enjeksiyon"," di ","addscoped","addsingleton","addtransient","ioc","scoped","singleton","transient"],"Nesne bağımlılığını kendisi yaratmaz, dışarıdan alır: test edilebilirlik ve gevşek bağlılık. Singleton tek örnek, Scoped istek başına, Transient her seferinde yeni.","BayiAI'da Host.CreateApplicationBuilder ile kurdun; doğrudan anlatabilirsin.","Scoped ile Singleton farkı nedir, DbContext neden Scoped olur?"),
+ C_("async","cs","async / await",["async","await","task<","asenkron","asynchronous"],"I/O beklerken thread'i bloklamadan çalışmak: arayüz donmaz, sunucu daha çok istek karşılar.","WinForms'ta AI çağrısı sırasında arayüzün donmaması bununla.","async void neden tehlikelidir? Task.Result neden deadlock yapabilir?"),
+ C_("linq","cs","LINQ ve IQueryable",["linq","iqueryable","ienumerable","firstordefault","groupby","tolist","deferred"],"Koleksiyon ve veritabanı üzerinde sorguyu C# ile yazmak; sorgu ToList gibi bir çağrıya kadar çalışmaz (ertelenmiş çalışma).","EF Core sorgularının temeli; performans hatalarının kaynağı.","IEnumerable ile IQueryable farkı nedir?"),
+ C_("ef","cs","EF Core, migration ve N+1",["ef core","entity framework","dbcontext","migration","orm","n+1","include("],"ORM tabloları sınıf olarak yönetir; migration şema değişikliğini sürümler; N+1 her kayıt için ayrı sorgu atılmasıdır, Include ile çözülür.","BayiAI'nın veri katmanı.","N+1 problemi nedir, EF Core'da nasıl çözersin?"),
+ C_("tx","cs","Transaction ve ACID",["transaction","begintransaction","acid","rollback","atomik","atomic"],"Ya hepsi ya hiçbiri: Atomicity, Consistency, Isolation, Durability.","Fatura kaydı ile stok düşümünün birlikte yapılması BayiAI'da bununla.","Fatura kaydedildi ama stok düşmedi. Bunu nasıl engellersin?"),
+ C_("conc","cs","Eşzamanlılık: RowVersion / optimistic locking",["rowversion","concurrency","eszamanli","optimistic","pessimistic","iyimser","race condition"],"İki kullanıcı aynı kaydı değiştirirse ikincisi hata alır; satır sürümüyle (RowVersion) kontrol edilir.","Çok kullanıcılı bayi sisteminde gerçek sorun; BayiAI'da yaptın.","Optimistic ve pessimistic locking farkı nedir?"),
+ C_("solid","cs","SOLID",["solid","single responsibility","tek sorumluluk","open/closed","open closed","acik kapali","liskov","dependency inversion","interface segregation"],"Tek sorumluluk, açık/kapalı, Liskov yerine geçme, arayüz ayrımı, bağımlılığın tersine çevrilmesi.","Core / Data / Business / UI katmanlarını savunmanın dili.","Tek Sorumluluk ilkesini ihlal eden bir sınıfı nasıl bölersin?"),
+ C_("pattern","cs","Tasarım desenleri",["strategy","factory","decorator","template method","tasarim deseni","design pattern","observer","repository"],"Tekrarlayan tasarım sorunlarının bilinen çözümleri: Strategy (değiştirilebilir algoritma), Factory (nesne üretimi), Decorator (sarmalayarak davranış ekleme), Template Method (iskelet + alt sınıf adımları).","BayiAI'da dördü de var: AI sağlayıcı (Strategy/Decorator), BelgeBase (Template), NumaraSerisi (Factory).","Strategy desenini projende nerede ve neden kullandın?"),
+ C_("test","cs","Birim test ve mock",["unit test","birim test","xunit","nunit","mstest","mock","assert","pytest","test yaz"],"En küçük kod parçasını izole test etmek; dış bağımlılıklar mock'lanır. Arrange / Act / Assert.","293 testin mülakatta en güçlü kartın.","Neyi test edersin, neyi etmezsin? Mock ne zaman gerekir?"),
+ C_("exc","cs","Exception yönetimi ve Result deseni",["exception","try/catch","try-catch","catch","finally","hata yonetim","istisna","islemsonucu","result deseni","result pattern"],"Beklenmeyen hata yakalanır, loglanır, kullanıcıya anlamlı mesaj verilir; beklenen iş kuralı hatası için Result döndürmek daha temizdir.","IslemSonucu<T> desenini neden seçtiğini anlatırsın.","Exception fırlatmak ile Result döndürmek arasındaki fark nedir?"),
+ C_("valref","cs","Değer ve referans tipleri",["value type","reference type","deger tip","referans tip","struct","stack","heap","boxing"],"struct değer tipidir (kopyalanır), class referans tipidir (adres paylaşılır).","C# temel mülakat sorusu; Foundational C# sınavında da var.","struct ile class farkı nedir?"),
+ C_("gen","cs","Generic, delegate, event, lambda",["generic","<t>","delegate","event","func<","action<","lambda","=>"],"Generic tipten bağımsız kod yazar; delegate metot referansıdır, event onun yayınla-abone ol halidir; lambda kısa anonim fonksiyondur.","IslemSonucu<T> generic örneğin.","Func ile Action farkı nedir?"),
+ // ---- SQL
+ C_("join","sql","JOIN türleri",["join","birlestir"],"INNER JOIN iki tabloda eşleşenleri, LEFT JOIN soldakilerin hepsini (eşleşmeyene NULL), FULL JOIN ikisini de getirir.","SQL mülakatının 1 numaralı konusu.","Hiç sipariş vermemiş bayileri listeleyen sorguyu yaz."),
+ C_("group","sql","GROUP BY, HAVING, aggregate",["group by","having","aggregate","count(","sum(","avg(","gruplama"],"GROUP BY satırları gruplar; WHERE gruplamadan önce, HAVING sonra filtreler.","Raporlama sorgularının temeli.","WHERE ile HAVING farkı nedir?"),
+ C_("index","sql","Index",["index","indeks","clustered","nonclustered","execution plan","yurutme plan"],"Okumayı hızlandırır, yazmayı yavaşlatır; clustered index tabloyu fiziksel sıralar ve tablo başına bir tanedir.","Performans sorularının girişi.","Her kolona index koymak neden kötü fikir?"),
+ C_("norm","sql","Normalizasyon",["normaliz","normal form","1nf","2nf","3nf","denormal"],"Tekrarı ve tutarsızlığı azaltmak için tabloları bölmek; çoğu uygulama için 3NF yeterli.","Veritabanı tasarım sorusu; BayiAI şemanı savunursun.","Fatura satırlarını neden ayrı tabloda tutarsın?"),
+ C_("iso","sql","Isolation level",["isolation","izolasyon","dirty read","read committed","serializable","phantom","repeatable read"],"Eşzamanlı transaction'ların birbirinin yarım işini ne kadar gördüğü; seviye arttıkça tutarlılık artar, performans düşer.","Bankacılık mülakatlarında sorulur.","Dirty read nedir, hangi seviye engeller?"),
+ C_("cte","sql","CTE ve window function",["cte","window function","over(","over (","row_number","rank(","dense_rank","partition by","lag(","lead("],"CTE sorguyu okunur parçalara böler; window function satırları gruplamadan sıralama ve kümülatif hesap yapar.","LeetCode SQL orta seviye soruların anahtarı.","Her bayinin en çok satan 3 ürününü getir."),
+ C_("view","sql","View, stored procedure, trigger",["view","stored procedure","sakli yordam","trigger","prosedur"],"View kayıtlı sorgu; stored procedure sunucuda çalışan parametreli kod; trigger bir olaya bağlı otomatik çalışan kod.","Kurumsal .NET + SQL Server şirketlerinde çok sorulur.","İş mantığını stored procedure'de mi, uygulamada mı tutarsın?"),
+ // ---- Python
+ C_("pyfunc","py","Fonksiyon, parametre, return",["def ","return","parametre","argument","arguman","*args","kwargs"],"def ile tanımlanır; varsayılan parametre, *args ve **kwargs ile esnek argüman alınır.","CS50P'nin temeli; FastAPI endpoint'leri de fonksiyon.","*args ve **kwargs ne işe yarar?"),
+ C_("pydata","py","list, tuple, dict, set, comprehension",["list","liste","dict","sozluk","set(","tuple","comprehension"],"list sıralı ve değişken, tuple değişmez, dict anahtar-değer (ortalama O(1) erişim), set benzersiz elemanlar.","Algoritma sorularının yarısı dict / set ile çözülür.","Bir listede tekrar eden elemanları en hızlı nasıl bulursun?"),
+ C_("pyexc","py","try / except / raise",["except","raise","valueerror","keyerror"],"try/except ile hata yakalanır, raise ile fırlatılır; sadece beklenen hata türü yakalanır.","CS50P 3. hafta; temiz kodun göstergesi.","Çıplak except: neden kötü bir alışkanlık?"),
+ C_("pylib","py","Modül, paket, pip, sanal ortam",["import","pip","venv","virtualenv","paket","module","modul","requirements"],"import ile modül kullanılır; pip paket yükler; venv proje bağımlılıklarını izole eder; requirements.txt sürümleri sabitler.","FastAPI projesi kurarken ilk adım.","Neden her proje için ayrı sanal ortam kullanırsın?"),
+ C_("pyfile","py","Dosya işlemleri (File I/O)",["open(","with open","csv","dosya oku","dosya yaz","file i/o"],"with open(...) dosyayı iş bitince otomatik kapatır; csv modülüyle tablo okunur/yazılır.","Veri işleme görevlerinde ve test verisi hazırlarken.","with ifadesi neden kullanılır?"),
+ C_("regex","py","Düzenli ifadeler (regex)",["regex","regular expression","duzenli ifade","re.search","re.match","re.sub"],"Metinde desen aramak veya doğrulamak (e-posta, telefon, plaka).","Veri temizleme ve form doğrulama; mülakatta küçük kod sorusu olarak gelir.","Bir e-postayı doğrulayan regex'in parçalarını açıkla."),
+ C_("pyoop","py","Python'da sınıflar",["class ","__init__","self","@property","classmethod","staticmethod"],"class ile sınıf, __init__ kurucu, self örneğin kendisi; @property kontrollü erişim sağlar.","C# OOP bilgini Python'a taşıdığını gösterir.","@classmethod ile @staticmethod farkı nedir?"),
+ C_("pyadv","py","Generator, decorator, type hint",["generator","yield","decorator","type hint","typing","pydantic"],"yield ile değerler tek tek üretilir (bellek dostu); decorator fonksiyonu sarmalar; type hint okunabilirlik ve araç desteği sağlar.","FastAPI tamamen decorator ve type hint'e dayanır.","FastAPI'deki @app.get bir decorator'dür; ne yapar?"),
+ // ---- Git / GitHub
+ C_("gitbasic","git","commit, branch, merge",["commit","branch","dal ","merge","push","pull","clone"],"commit anlık kayıt, branch paralel çalışma hattı, merge birleştirmedir.","Her stajın ilk günü kullanılır.","Bir özelliği ana dalı bozmadan nasıl geliştirirsin?"),
+ C_("pr","git","Pull request, code review, issue",["pull request","code review","kod inceleme","issue","fork"],"PR değişikliği incelemeye açar, review sonrası birleştirilir; issue iş takibidir.","Takım çalışmasının kanıtı; GH-900 sınavının büyük kısmı.","İyi bir PR açıklamasında neler olur?"),
+ C_("conflict","git","Merge conflict, rebase, revert",["conflict","cakisma","rebase","cherry-pick","reset","revert"],"Aynı satır iki dalda değişirse çakışma çıkar, elle çözülür; revert geçmişi bozmadan geri alır, reset geçmişi değiştirir.","Gerçek projede mutlaka yaşanır.","git revert ile git reset farkı nedir?"),
+ C_("secret","git","Gizli anahtar yönetimi",[".gitignore","gitignore","secret","api key","api anahtar","appsettings","user-secrets","ortam degisken","environment variable"],"Gizli anahtar repoya girmez: .gitignore, ortam değişkeni veya user-secrets kullanılır; sızarsa hemen iptal edilip yenisi üretilir.","Senin Gemini anahtarı olayın tam bu: mülakatta gerçek bir hikâye.","API anahtarın GitHub'a sızdı. Adım adım ne yaparsın?"),
+ C_("ci","git","CI/CD ve GitHub Actions",["github actions","ci/cd","pipeline","workflow","yaml","dependabot"],"Her push'ta testleri otomatik çalıştıran hat (CI) ve otomatik yayın (CD).","Faz 2 projesinde kuracaksın.","CI projene ne kazandırdı?"),
+ // ---- Web / API
+ C_("rest","web","REST API ve HTTP metotları",["rest api","restful"," rest ","endpoint","http","get istek","post istek","put","patch","crud"],"Kaynak odaklı HTTP API: GET okur, POST oluşturur, PUT/PATCH günceller, DELETE siler; durumsuzdur.","FastAPI projesinin omurgası.","PUT ile PATCH farkı nedir?"),
+ C_("status","web","HTTP durum kodları",["status code","durum kod"," 200 "," 201 "," 404 "," 500 "," 401 "," 403 "],"2xx başarı, 4xx istemci hatası (401 kimlik yok, 403 yetki yok, 404 bulunamadı), 5xx sunucu hatası.","Kısa ama çok sorulur.","401 ile 403 farkı nedir?"),
+ C_("auth","web","Kimlik doğrulama, JWT, hash",["jwt","authentication","authorization","kimlik dogrula","yetkilendir","oauth","bcrypt","hash"],"Authentication kim olduğun, authorization neye yetkin olduğu; JWT imzalı ve durumsuz kimlik kartı; şifre hash'lenerek saklanır.","Faz 2 projesinde JWT kuracaksın.","Şifreleri neden düz metin değil hash olarak saklarsın?"),
+ C_("ws","web","WebSocket ve gerçek zamanlı veri",["websocket","real-time","realtime","gercek zaman","polling","sse"],"Sunucu ile istemci arasında çift yönlü, kalıcı bağlantı; canlı konum gibi anlık veri için.","Canlı Filo Takip'in temel özelliği.","REST ile WebSocket farkı ne, ne zaman hangisi?"),
+ C_("docker","web","Docker ve Compose",["docker","container","konteyner","compose","docker image"],"Uygulamayı bağımlılıklarıyla paketleyip her yerde aynı çalıştırmak; Compose birden çok servisi (API + PostgreSQL) birlikte ayağa kaldırır.","'Benim makinemde çalışıyordu' sorununu bitirir.","Image ile container farkı nedir?"),
+ // ---- Algoritma
+ C_("bigo","algo","Big-O karmaşıklığı",["big-o","big o","o(n)","o(1)","o(log","o(n^2)","karmasiklik","complexity"],"Girdi büyüdükçe süre/bellek nasıl artar: O(1) < O(log n) < O(n) < O(n log n) < O(n²).","Her algoritma sorusunun sonunda sorulur.","İç içe iki döngünün karmaşıklığı nedir, nasıl düşürürsün?"),
+ C_("hash","algo","Hash map / set",["hash map","hashmap","hash table","hashset","dictionary"],"Ortalama O(1) arama ve ekleme; 'daha önce gördüm mü' sorularının çözümü.","NeetCode'un ilk bölümü.","Two Sum'ı O(n)'de nasıl çözersin?"),
+ C_("twop","algo","Two pointers ve sliding window",["two pointer","iki isaretci","sliding window","kayan pencere"],"Sıralı dizide iki uçtan ilerlemek; alt dizi sorularında pencereyi kaydırmak.","NeetCode 150'nin 2. ve 3. bölümü.","Tekrarsız karakterli en uzun alt dizgiyi nasıl bulursun?"),
+ C_("bs","algo","Binary search",["binary search","ikili arama"],"Sıralı veride her adımda yarıyı eler: O(log n).","Klasik ve sık sorulur.","Binary search hangi koşulda çalışmaz?"),
+ C_("graph","algo","Ağaç, graf, BFS / DFS, özyineleme",["bfs","dfs","graph","graf ","grafta","binary tree","agac","recursion","ozyineleme"],"BFS katman katman ilerler (en kısa yol), DFS derine gider; ağaç sorularında özyineleme kullanılır.","Orta seviye soruların çoğu.","Ağırlıksız grafta en kısa yol için neden BFS?"),
+ C_("dp","algo","Dinamik programlama",["dynamic programming","dinamik programlama","memoization","memoiz","tabulation"],"Alt problemlerin sonucunu saklayıp tekrar hesaplamamak.","Zor soruların kapısı.","Fibonacci'yi O(n)'e nasıl indirirsin?"),
+ // ---- 8051
+ C_("m8051","mikro","8051 mimarisi ve yazmaçlar",["8051","yazmac","register","akumulator","accumulator","sfr","dahili ram"],"8 bitlik; A akümülatör, B, R0–R7, 128 bayt dahili RAM, SFR'ler (P0–P3, TMOD, TCON, SCON, IE, IP).","Final için; gömülü pozisyonlarda temel konuşma.","8051'de akümülatörün rolü nedir?"),
+ C_("addr","mikro","Adresleme modları",["adresleme","addressing","immediate","indirect","dolayli","dogrudan adres"],"Anında (#veri), doğrudan (adres), dolaylı (@R0/@R1), yazmaç (Rn), indeksli (@A+DPTR).","Final sorusu tipi.","MOV A,@R0 ile MOV A,R0 farkı nedir?"),
+ C_("intr","mikro","Kesmeler (interrupt)",["interrupt","kesme","isr"],"Olay olunca ana program durur, ISR çalışır, sonra kaldığı yerden devam eder; 8051'de 5 kaynak, öncelik IP ile belirlenir.","Gömülü sistem mülakatının klasiği.","Polling ile interrupt farkı nedir?"),
+ C_("timer","mikro","Timer/Counter ve seri port",["timer","zamanlayici","tmod","tcon","sayici","counter","baud","seri port","uart"],"TMOD modu seçer, TH/TL başlangıç değeri, TR başlatır, TF taşma bayrağıdır; seri iletişimin baud hızı Timer 1'den gelir.","Final hesap sorusu.","1 ms gecikme için Timer 0'a hangi değeri yüklersin (12 MHz)?"),
+ // ---- Siber güvenlik
+ C_("cia","sec","CIA üçlüsü (gizlilik, bütünlük, erişilebilirlik)",["cia","gizlilik butunluk","confidentiality","integrity","availability","erisilebilirlik"],"Güvenliğin üç hedefi: veri sadece yetkiliye görünür (gizlilik), izinsiz değişmez (bütünlük), gerektiğinde erişilebilir (erişilebilirlik).","Her güvenlik sorusunu bu üçlüyle çerçevelersin.","Bir DDoS saldırısı CIA'nın hangi ayağını hedefler?"),
+ C_("phish","sec","Sosyal mühendislik ve oltalama (phishing)",["phishing","oltalama","sosyal muhendislik","social engineering","spoof"],"İnsanı kandırarak bilgi ya da erişim elde etmek; sahte e-posta, sahte giriş sayfası, telefonla ikna.","Saldırıların çoğu teknik değil insan hatasıyla başlar.","Şirkette oltalama riskini nasıl azaltırsın?"),
+ C_("malw","sec","Zararlı yazılım (malware, ransomware)",["malware","zararli yazilim","ransomware","fidye","trojan","virus","worm","solucan"],"Virüs, solucan, truva atı, fidye yazılımı: sistemi bozan, veri çalan ya da şifreleyip fidye isteyen yazılımlar.","Yedekleme ve güncellemenin neden kritik olduğunu açıklar.","Fidye yazılımına karşı en etkili savunma nedir?"),
+ C_("crypto","sec","Şifreleme (simetrik / asimetrik) ve hash",["sifreleme","encryption","simetrik","asimetrik","symmetric","asymmetric","aes","rsa","tls","https","public key","acik anahtar"],"Simetrik: tek anahtar, hızlı (AES). Asimetrik: açık/gizli anahtar çifti (RSA), anahtar paylaşımı ve imza için. Hash geri döndürülemez özet.","HTTPS, JWT imzası ve şifre saklama bu üçüne dayanır.","Şifreleme ile hash arasındaki fark nedir?"),
+ C_("netsec","sec","Firewall, IDS/IPS, MFA",["firewall","guvenlik duvari","ids","ips","mfa","2fa","iki adimli","multi-factor"],"Firewall trafiği kurala göre süzer; IDS saldırıyı fark eder, IPS engeller; MFA şifreye ek ikinci doğrulama ister.","Kurumsal ağ güvenliği sorularının temeli.","MFA neden şifreden çok daha güçlü bir korumadır?"),
+ C_("owasp","sec","Web açıkları: SQL injection, XSS (OWASP)",["sql injection","sqli","xss","cross-site","owasp","csrf","parametreli sorgu"],"Kullanıcı girdisi kod gibi çalıştırılırsa açık oluşur; parametreli sorgu, girdi doğrulama ve çıktı kaçışlama ile önlenir.","BayiAI'da EF Core parametreli sorgu kullandığı için SQL injection'a karşı korunduğunu anlatırsın.","SQL injection nedir, nasıl önlersin?"),
+ // ---- Bulut
+ C_("svc","cloud","IaaS, PaaS, SaaS",["iaas","paas","saas","hizmet modeli","service model"],"IaaS sanal makine kiralarsın; PaaS sadece kodunu verirsin (Render, App Service); SaaS hazır yazılımı kullanırsın (Gmail).","Faz 2 projesini Render'a koyman PaaS kullanmaktır.","Projeni neden IaaS yerine PaaS'a koydun?"),
+ C_("shared","cloud","Paylaşılan sorumluluk modeli",["shared responsibility","paylasilan sorumluluk","sorumluluk model"],"Bulut sağlayıcı altyapının, sen kendi verinin, kodunun ve erişim ayarlarının güvenliğinden sorumlusun.","Bulut güvenliği sorularının giriş noktası.","Bulutta bir veri sızıntısı olursa kim sorumludur?"),
+ C_("region","cloud","Bölge, erişilebilirlik alanı, ölçekleme",["region","bolge","availability zone","erisilebilirlik alani","scaling","olcekle","autoscal","load balancer","yuk dengele"],"Bölge coğrafi konum, erişilebilirlik alanı onun içindeki bağımsız veri merkezi; yatay ölçekleme daha çok makine, dikey ölçekleme daha güçlü makine.","Canlı Filo Takip trafik artarsa ne yapacağını anlatırsın.","Yatay ve dikey ölçekleme farkı nedir?"),
+ C_("iam","cloud","IAM ve en az yetki ilkesi",["iam","least privilege","en az yetki","rol tabanli","rbac","policy"],"Kim neye erişebilir sorusunu rol ve politikalarla yönetmek; herkese sadece işi kadar yetki.","Gizli anahtar sızıntısında hasarı sınırlayan ilke.","En az yetki ilkesini bir örnekle anlat."),
+ C_("serverless","cloud","Serverless ve container servisleri",["serverless","sunucusuz","lambda fonksiyon","cloud function","cloud run","kubernetes"],"Sunucu yönetmeden fonksiyon ya da container çalıştırmak; kullandığın kadar ödersin, soğuk başlatma gecikmesi olabilir.","Bulut AI rozetlerinde ve sistem tasarım sorularında çıkar.","Serverless ne zaman mantıklı, ne zaman değil?")
+
+];
+const CON=Object.fromEntries(CONCEPTS.map(c=>[c.id,c]));
+
+const FAM_ORDER=["ai","cs","sql","py","web","git","algo","cloud","sec","mikro"];
+
+/* ============================================================
+   KURS VE SERTİFİKA KATALOĞU (varsayılan liste)
+   ============================================================ */
+const LSTAT=["Sırada","Devam Ediyor","Tamamlandı"];
+const LCAT=["AI","Backend","Cloud","Siber","Diğer"];
+const M_=(id,t,dur,c,tip,opt)=>({id,t,dur,c:c||[],tip:tip||"",opt:!!opt});
+const LEARN=[
+ {id:"ibm",name:"IBM SkillsBuild · AI Agents Bootcamp",prov:"IBM SkillsBuild",cat:"AI",st:"Devam Ediyor",cert:"Credly dijital rozetleri",
+  link:"https://skills.yourlearning.ibm.com/activity/PLAN-8D18B12670FC",when:"Şimdi · 2 haftada bitir",cost:"Ücretsiz",hrs:"≈5,5 sa zorunlu + 3 sa isteğe bağlı",
+  why:"BayiAI'da Gemini ve Ollama kullanıyorsun. Bu bootcamp, bunu mülakatta 'AI agent' diliyle anlatmanı sağlar.",
+  use:"Mülakat cümlesi: 'BayiAI'daki asistan şu an tek sorulu bir chatbot; stok sorgulama aracı ve insan onayı ekleyerek ajana çevirirdim.'",
+  mods:[M_("w1a","Hafta 1 · Unleashing the Power of AI Agents",90,["agent","tool","plan","multi","guard"],"Ajan ile chatbot farkı, araç kullanımı, insan onayı."),
+        M_("w1b","Hafta 1 · Exploring Artificial Intelligence",90,["aimldl","sup","overfit","nlpcv","ethics"],"YZ ⊃ ML ⊃ DL, öğrenme türleri, etik."),
+        M_("w2","Hafta 2 · Interacting with AI",135,["genai","prompt","halluc","token"],"Prompt yazımı, halüsinasyon, LLM sınırları."),
+        M_("cred","Credly hesabı aç, rozeti kabul et",5,[],"Rozet gelince Pazar bloğunda LinkedIn → Lisanslar ve sertifikalar.",1),
+        M_("ws1","Workshop · Kick-off and AI Agents 101",91,["agent","tool","multi"],"",1),
+        M_("ws2","Workshop · AI in Action: From Ideas to Reality",95,["agent","guard","rag"],"",1)]},
+ {id:"cs50p",name:"Harvard CS50P · Introduction to Programming with Python",prov:"Harvard (cs50.harvard.edu)",cat:"Backend",st:"Devam Ediyor",cert:"Ücretsiz CS50 sertifikası (tüm problem setleri + final projesi)",
+  link:"https://cs50.harvard.edu/python/",when:"Faz 1 düşük tempo · kampta hızlanır",cost:"Ücretsiz",hrs:"10 ders × 3–5 sa",
+  why:"Faz 2'deki FastAPI projesinin Python temeli. Harvard adı CV'de dikkat çeker.",
+  use:"Final projesini Canlı Filo Takip'in küçük bir aracına çevir (ör. CSV'den rota özeti). Böylece iki iş tek seferde biter.",
+  pre:["w0","w1","w2"],
+  mods:[M_("w0","Lecture 0 · Functions, Variables",180,["pyfunc"]),M_("w1","Lecture 1 · Conditionals",180,["pyfunc"]),M_("w2","Lecture 2 · Loops",180,["pydata"]),
+        M_("w3","Lecture 3 · Exceptions",180,["pyexc"]),M_("w4","Lecture 4 · Libraries",180,["pylib"]),M_("w5","Lecture 5 · Unit Tests",180,["test"]),
+        M_("w6","Lecture 6 · File I/O",180,["pyfile"]),M_("w7","Lecture 7 · Regular Expressions",180,["regex"]),M_("w8","Lecture 8 · Object-Oriented Programming",240,["pyoop","oop"]),
+        M_("w9","Lecture 9 · Et Cetera",180,["pyadv","pydata"]),M_("fp","Final Project",600,[],"Küçük ama README'li ve testli olsun.")]},
+ {id:"gh900",name:"GitHub Foundations (GH-900)",prov:"GitHub · Microsoft Learn",cat:"Backend",st:"Sırada",cert:"GitHub Foundations sertifikası (Credly)",
+  link:"https://education.github.com/experiences/foundations_certificate",when:"Bahar · ilk ay (Şubat–Mart)",cost:"Öğrencilere ücretsiz sınav hakkı (GitHub Education / Student Pack, hesabında kontrol et)",hrs:"≈12–15 sa hazırlık",
+  why:"Her şirket Git bilmeni bekler. Bu sertifika 'takımda çalışabilir' sinyali verir.",
+  use:"PR, code review ve Actions kavramlarını Faz 2 projendeki gerçek PR'larla anlat.",
+  mods:[M_("g1","Git ve GitHub'a giriş",90,["gitbasic"]),M_("g2","Repo, branch, commit, merge",120,["gitbasic","conflict"]),M_("g3","İşbirliği: issue, PR, review",120,["pr"]),
+        M_("g4","GitHub Actions ve Copilot'a bakış",90,["ci"]),M_("g5","Proje yönetimi: Projects, Discussions",60,["pr"]),M_("g6","Güvenlik: secret scanning, Dependabot",60,["secret","ci"]),
+        M_("g7","Deneme sınavı + sınav",180,[],"Deneme sınavından %80'in altında alırsan sınava girme.")]},
+ {id:"btk",name:"BTK Akademi · C# Programlama & Python",prov:"BTK Akademi (e-Devlet doğrulamalı)",cat:"Backend",st:"Sırada",cert:"e-Devlet'te doğrulanabilen BTK sertifikaları",
+  link:"https://www.btkakademi.gov.tr/",when:"Ara dönemler · 1,5x hızda",cost:"Ücretsiz",hrs:"Kurs başına ≈10–20 sa video",
+  why:"Türkçe ve e-Devlet'ten doğrulanabiliyor; kamu ve savunma başvurularında okunur. İçerik senin seviyenin altında, o yüzden videoları hızlı izle ve sınava odaklan.",
+  use:"CV'de 'Sertifikalar' satırı. Mülakatta asıl konuşulacak olan BayiAI, bu sertifika sadece destek.",
+  mods:[M_("b1","C# kursu · temel sözdizimi, tipler, döngüler",240,["valref"]),M_("b2","C# kursu · OOP bölümleri",240,["oop","iface"]),M_("b3","C# kursu · sınav + sertifika",30,[]),
+        M_("b4","Python kursu · temel + veri yapıları",240,["pyfunc","pydata"]),M_("b5","Python kursu · sınav + sertifika",30,[])]},
+ {id:"fcc",name:"Microsoft · Foundational C# with Microsoft (freeCodeCamp)",prov:"freeCodeCamp + Microsoft Learn",cat:"Backend",st:"Sırada",cert:"Ücretsiz Foundational C# sertifikası (80 soruluk sınav)",
+  link:"https://www.freecodecamp.org/learn/foundational-c-sharp-with-microsoft/",when:"Bahar (Mart–Nisan)",cost:"Ücretsiz",hrs:"Resmî ≈35 sa · senin için ≈10 sa",
+  why:"Bu seviyeyi BayiAI ile zaten geçtin. Asıl değeri CV'de Microsoft adlı ücretsiz bir C# sertifikası olması; kursu hızlı geç, sınava odaklan.",
+  use:".NET pozisyonlarında (ASELSAN, bankalar) 'C# sertifikam + 293 testli proje' ikilisi.",
+  mods:[M_("c1","Write your first code using C#",60,["valref"]),M_("c2","Create and run simple C# console apps",60,[]),M_("c3","Add logic to C# console apps",90,["exc"]),
+        M_("c4","Work with variable data in C#",90,["valref","gen"]),M_("c5","Create methods in C#",60,["gen"]),M_("c6","Debug C# console applications",60,["exc","test"]),
+        M_("cx","Sertifika sınavı (80 soru)",120,[])]},
+ {id:"foundry",name:"Microsoft Learn · Develop AI agents on Azure (Microsoft Foundry)",prov:"Microsoft Learn",cat:"AI",st:"Sırada",cert:"Microsoft Learn başarı rozetleri (ileride Applied Skill: Create an AI agent with Microsoft Foundry)",
+  link:"https://learn.microsoft.com/training/paths/develop-ai-agents-on-azure/",when:"IBM bootcamp'ten sonra · Ocak sonu veya Bahar",cost:"Ücretsiz; laboratuvarlar için Azure for Students hesabı",hrs:"≈8–10 sa",
+  why:"IBM kavramı verir, bu yol kodunu yazdırır. C# bildiğin için Microsoft'un ajan SDK'sı sana çok yakın.",
+  use:"'Foundry Agent Service ile araç çağıran bir ajan yazdım, BayiAI'ya böyle bağlardım' diyebilmek.",
+  mods:[M_("f1","Get started with AI agent development on Azure",60,["agent","genai"]),M_("f2","Develop an AI agent with Microsoft Foundry Agent Service",90,["agent","tool"]),
+        M_("f3","Develop AI agents with Microsoft Foundry and VS Code",90,["agent","tool","prompt"]),M_("f4","Yolun kalan modülleri: özel araçlar, çoklu ajan",180,["tool","multi","guard","rag"])]},
+ {id:"anth",name:"Anthropic Academy · AI Fluency: Framework & Foundations",prov:"Anthropic Academy",cat:"AI",st:"Sırada",cert:"Tamamlama sertifikası",
+  link:"https://anthropic.skilljar.com/ai-fluency-framework-foundations",when:"Kısa · bir hafta sonu",cost:"Ücretsiz",hrs:"≈3–4 sa",
+  why:"AI ile verimli ve güvenli çalışmanın çerçevesini veriyor. Her gün AI ile kod yazdığın için doğrudan işine yarar.",
+  use:"Mülakatta 'AI araçlarını nasıl kullanıyorsun?' sorusuna çerçeveli bir cevap verirsin: görevi bölmek, iyi tarif etmek, çıktıyı denetlemek.",
+  mods:[M_("a1","4D çerçevesi: Delegation, Description, Discernment, Diligence",90,["prompt","halluc","ethics"]),M_("a2","AI ile iş birliği pratiği",90,["prompt","genai","token"]),M_("a3","Değerlendirme + sertifika",30,[])]},
+ {id:"gcp",name:"Google Cloud · Introduction to Generative AI",prov:"Google Cloud Skills Boost",cat:"Cloud",st:"Sırada",cert:"Skills Boost tamamlama rozetleri",
+  link:"https://www.cloudskillsboost.google/paths/118",when:"Kısa · ara dönem",cost:"Ücretsiz",hrs:"≈3 sa",
+  why:"LLM ve sorumlu yapay zekâ kavramlarını kısa ve resmî bir kaynaktan pekiştirir.",
+  use:"LinkedIn'de Google Cloud rozeti; RAG projesinde kavramları doğru isimlendirmek.",
+  mods:[M_("gc1","Introduction to Generative AI",45,["genai","aimldl"]),M_("gc2","Introduction to Large Language Models",45,["genai","token","prompt"]),M_("gc3","Introduction to Responsible AI",45,["ethics","halluc"]),M_("gc4","Quiz'ler + rozet",20,[])]},
+ {id:"oai",name:"OpenAI Academy · AI Foundations",prov:"OpenAI Academy",cat:"AI",st:"Sırada",cert:"OpenAI sertifikası (koşullarını kayıt sayfasında kontrol et)",
+  link:"https://academy.openai.com/",when:"Kısa · ara dönem",cost:"Kayıt sayfasında kontrol et",hrs:"Kayıt sayfasında yazıyor",
+  why:"Diğer AI kurslarıyla örtüşür. İlk üç AI kursu bittikten sonra ancak vaktin kalırsa al.",
+  use:"LinkedIn rozeti.",
+  mods:[M_("o1","Kursu tamamla",180,["genai","prompt","halluc"]),M_("o2","Değerlendirme + sertifika",30,[])]},
+ {id:"garanti",name:"Garanti BBVA Genç · Yapay Zekâ Serisi (16–17 Aralık)",prov:"Garanti BBVA",cat:"AI",st:"Sırada",date:"2026-12-16",cert:"Katılım belgesi (varsa)",
+  link:"",when:"16–17 Aralık",cost:"Ücretsiz",hrs:"2 oturum",
+  why:"Banka staj başvuruları öncesinde Garanti BBVA'nın ekipleriyle temas kurma fırsatı. Tarihi ve linki ben doğrulayamadım, kayıt sayfasını kendin kontrol et.",
+  use:"Etkinlikte bir konuşmacıya LinkedIn'den not ekleyerek bağlantı isteği at; banka başvurusunda 'etkinliğinize katıldım' cümlesi.",
+  mods:[M_("gb1","Kayıt ol + linki buraya ekle",10,[]),M_("gb2","16 Aralık oturumu",120,["genai","ethics"]),M_("gb3","17 Aralık oturumu",120,["genai","agent"]),M_("gb4","1 bağlantı isteği + LinkedIn notu",15,[])]},
+ {id:"cisco",name:"Cisco Networking Academy · Introduction to Cybersecurity",prov:"Cisco NetAcad",cat:"Siber",st:"Sırada",cert:"Cisco rozeti (Credly)",
+  link:"https://www.netacad.com/courses/introduction-to-cybersecurity",when:"Bahar · hafif tempo",cost:"Ücretsiz",hrs:"≈6 sa",
+  why:"Savunma sanayii (Baykar, ASELSAN) güvenlik farkındalığını önemser. BlockSentinel'in güvenlik tarafını da besler.",
+  use:"'SQL injection'a karşı BayiAI'da parametreli sorgu kullanıyorum' gibi somut cümleler kurmanı sağlar.",
+  mods:[M_("s1","Siber güvenliğe giriş ve CIA",60,["cia"]),M_("s2","Saldırılar, kavramlar, teknikler",75,["phish","malw","owasp"]),M_("s3","Veriyi ve gizliliği korumak",60,["crypto","netsec","ethics"]),
+        M_("s4","Kurumu korumak",60,["netsec","crypto"]),M_("s5","Kariyer bölümü + final sınavı",45,[])]},
+ {id:"aws",name:"AWS Skill Builder · Cloud & AI Knowledge Badges",prov:"AWS Skill Builder",cat:"Cloud",st:"Sırada",cert:"AWS Knowledge badge'leri (Credly)",
+  link:"https://aws.amazon.com/training/badges/",when:"Faz 2 sonrası · deploy haftasıyla birlikte",cost:"Ücretsiz dijital eğitim",hrs:"Rozet başına ≈4–8 sa",
+  why:"Faz 2 projesini buluta koyarken kavramlar zaten lazım olacak. Rozet de o işin yan ürünü.",
+  use:"'Render'a deploy ettim; AWS'de olsa ECS/Lambda ve IAM ile şöyle yapardım' cümlesi.",
+  mods:[M_("aw1","Cloud temel öğrenme planı",240,["svc","shared","region"]),M_("aw2","Cloud knowledge badge değerlendirmesi",60,["iam","svc"]),M_("aw3","AI / Generative AI öğrenme planı + badge",240,["genai","serverless"])]}
+];
+
+/* ============================================================
+   PROJELER
+   ============================================================ */
+const PTASK_GEN=["README güncel: ne, neden, nasıl kurulur, ekran görüntüsü","Canlı link veya demo videosu çalışıyor","Mimari şema (tek görsel)","Mülakat kartı dolduruldu: sorun, karar, sonuç","LinkedIn → Projeler bölümüne eklendi"];
+const PROJ=[
+ {id:"bayi",name:"BayiAI",stack:"C# / .NET 10 · WinForms + DevExpress · SQL Server LocalDB · EF Core 10 · Gemini + Ollama (qwen2.5:3b) · 293 test",
+  tasks:["Açıkta kalan Gemini API anahtarını iptal et, yenisini oluştur (repoya girmediğini git status ile kontrol et)","ollama pull qwen2.5:3b + 3 gerçek Türkçe soruyla test","eb7ff36 commit'ini push et","DevExpress XtraReports fatura çıktısı","Uçtan uca test: sipariş → fatura → stok → rapor","BayiAI-SQL-Calismalari reposuna JOIN / CTE / window sorguları","Demo videosu (DevExpress deneme süresi bitmeden)",...PTASK_GEN],
+  decision:"Katmanlı mimari (Core / Data / Business / UI); Strategy + Decorator ile değiştirilebilir AI sağlayıcı (Gemini ↔ Ollama); RowVersion ile eşzamanlılık; IslemSonucu<T> ile hata yönetimi.",
+  problem:"",result:"293 otomatik test.",role:"Tek geliştirici"},
+ {id:"okutio",name:"Okutio",stack:"React · TypeScript · Supabase · KVKK uyumlu AI",tasks:["KVKK: kişisel verinin AI'a nasıl gittiğini (ya da gitmediğini) 3 cümleyle yaz","Supabase Row Level Security kurallarını gözden geçir",...PTASK_GEN],decision:"",problem:"",result:"",role:""},
+ {id:"emniyet",name:"emniyettaksi.com.tr",stack:"Canlı web sitesi / PWA",link:"https://emniyettaksi.com.tr",tasks:["Lighthouse raporu al (performans, erişilebilirlik, PWA) ve skorları kaydet","Gerçek kullanıcı / müşteri sonucu varsa sayıyla yaz",...PTASK_GEN],decision:"",problem:"",result:"",role:""},
+ {id:"travixx",name:"Travixx",stack:"Flutter / Dart · Supabase",tasks:["APK veya ekran kaydı ile demo","State management tercihini 2 cümleyle gerekçelendir",...PTASK_GEN],decision:"",problem:"",result:"",role:""},
+ {id:"block",name:"BlockSentinel (TEKNOFEST 2025)",stack:"CAN-Bus güvenliği · TEKNOFEST 2025",tasks:["STAR hikâyesi: 11 kişilik takımı yönetmek","CAN-Bus saldırı tespit mantığını 5 cümleyle anlat","Takımdaki çatışmayı nasıl çözdüğünü yaz (mülakat sorusu)",...PTASK_GEN],decision:"",problem:"",result:"",role:"Takım lideri (11 kişi)"},
+ ...[1,2,3,4,5].map(n=>({id:"bahar"+n,spring:1,name:"Bahar 2027 · Proje "+n,stack:"FastAPI · PostgreSQL · Docker (Canlı Filo Takip çekirdeği)",
+   tasks:["Ders ve hocanın beklentisini yaz","Canlı Filo çekirdeğinden hangi modül olacağını seç","İlk çalışan sürüm + README","Canlı yayın (Render / Railway)","Mülakat kartı dolduruldu"],decision:"",problem:"",result:"",role:""}))
+];
+
+/* ============================================================
+   LINKEDIN METİNLERİ (kopyalanabilir)
+   ============================================================ */
+const LI_TEXT=[
+ ["Headline (TR)","Yazılım Mühendisliği 4. Sınıf @Fırat Üni. | Backend & AI: C#/.NET, Python, SQL | BayiAI & Okutio Geliştiricisi | TEKNOFEST 2025"],
+ ["Headline (EN)","Software Engineering Senior @ Fırat University | Backend & AI: C#/.NET, Python, SQL | Builder of BayiAI & Okutio | TEKNOFEST 2025"],
+ ["Hakkında (TR)","Fırat Üniversitesi Yazılım Mühendisliği 4. sınıf öğrencisiyim. Backend geliştirme ve yapay zekâ entegrasyonuna odaklanıyorum.\n\n• BayiAI: C#/.NET 10, EF Core ve SQL Server ile katmanlı bir bayi yönetim sistemi. Gemini ve yerel Ollama modeliyle Türkçe asistan, 293 otomatik test.\n• Okutio: React, TypeScript ve Supabase ile KVKK'ya uygun, yapay zekâ destekli web uygulaması.\n• TEKNOFEST 2025: BlockSentinel projesinde 11 kişilik takımın liderliği (CAN-Bus güvenliği).\n\nŞu anda FastAPI, PostgreSQL ve Docker ile gerçek zamanlı bir filo takip platformu geliştiriyorum. 2027 yaz stajı için backend ve yapay zekâ ekipleriyle tanışmak istiyorum.\n\nGitHub: github.com/aydnomer"],
+ ["About (EN)","I'm a senior Software Engineering student at Fırat University, focused on backend development and AI integration.\n\n• BayiAI: a layered dealer management system built with C#/.NET 10, EF Core and SQL Server, with a Turkish assistant powered by Gemini and a local Ollama model, covered by 293 automated tests.\n• Okutio: a privacy-compliant (KVKK) AI-assisted web app built with React, TypeScript and Supabase.\n• TEKNOFEST 2025: led an 11-person team on BlockSentinel, a CAN-Bus security project.\n\nI'm currently building a real-time fleet tracking platform with FastAPI, PostgreSQL and Docker. I'm looking for a Summer 2027 backend or AI internship.\n\nGitHub: github.com/aydnomer"],
+ ["Build in Public şablonu","Bu hafta [proje] üzerinde [ne yaptım] yaptım.\n\nZorlandığım yer: [sorun].\nNasıl çözdüm: [çözüm, 1–2 cümle].\nÖğrendiğim: [kavram].\n\nSıradaki adım: [hedef]. Kod: github.com/aydnomer/[repo]\n\n#buildinpublic #dotnet #python #yazılım"]
+];
 
 /* ============================================================
    DURUM (localStorage)
@@ -486,7 +793,8 @@ const DEF = () => ({
   v:1, checks:{}, notes:{}, mode:{}, fixed:{}, eod:{}, inbox:[],
   apps:DEFAULT_APPS.map((a,i)=>({id:"a"+i,name:a[0],type:a[1],deadline:a[2],target:a[3],req:a[4],est:a[5],link:a[6],notes:a[7],status:"Hazırlanıyor"})),
   errors:[], kpi:{}, reviews:{}, li:{setup:{},weeks:{}}, ef:[],
-  cfg:{finals:{mikro:"",ntp:"",sayisal:"",pd:""},vize:{mikro:"",ntp:"",sayisal:"",pd:""},vw:40,pass:50,fmin:50,ntp:"",devx:"",erasmus:"",erasmusApp:"",
+  fb:{}, learn:{c:{},custom:[]}, proj:{}, projCustom:[], en:{words:{},units:{},night:{},base:0,goal:1500},
+  cfg:{name:"",finals:{mikro:"",ntp:"",sayisal:"",pd:""},vize:{mikro:"",ntp:"",sayisal:"",pd:""},vw:40,pass:50,fmin:50,ntp:"",devx:"",erasmus:"",erasmusApp:"",
        gno:{cur:"",total:"",basis:"akts",rows:{mikro:{old:"",exp:"CC"},ntp:{old:"",exp:"CC"},sayisal:{old:"",exp:"CC"},pd:{old:"",exp:"CC"}}},
        spring:[]},
   lastBackup:""
@@ -717,6 +1025,7 @@ function countdownList(){
   if(S.cfg.ntp) push("BayiAI teslim",S.cfg.ntp,1);
   if(S.cfg.devx) push("DevExpress deneme biter",S.cfg.devx,1);
   if(S.cfg.erasmus) push("Erasmus dil sınavı",S.cfg.erasmus,1);
+  allCourses().forEach(c=>{ if(c.date&&cst(c.id).st!=="Tamamlandı") push(c.name.split("·")[0].trim(),c.date,0); });
   for(const c of COURSES) if(S.cfg.finals[c.id]) push(c.name.split(" ")[0]+" finali",S.cfg.finals[c.id],1);
   return L.sort((a,b)=>a.d<b.d?-1:1).slice(0,8);
 }
@@ -766,7 +1075,7 @@ function renderToday(){
         ${b.s?`<div class="small" style="white-space:pre-line">${esc(b.s)}</div>`:""}
         ${b.o?`<div class="out"><b>Oturum sonu:</b> ${esc(b.o)}</div>`:""}
         ${b.why?`<div class="why">Neden: ${esc(b.why)}</div>`:""}
-        <details ${nt[b.id]?"open":""}><summary>Ne yaptım</summary><textarea data-nt="${b.id}" placeholder="Commit linki, puan, soru sayısı…">${esc(nt[b.id]||"")}</textarea></details>
+        <details ${nt[b.id]||(S.fb[k]||{})[b.id]?"open":""}><summary>Ne yaptım / Ne öğrendim${nt[b.id]?' <span class="pill ok">Not eklendi</span>':""}${(S.fb[k]||{})[b.id]?' <span class="pill acc">AI notu</span>':""}</summary>${noteEditor("d|"+k+"|"+b.id,{ph:"Ne yaptım (commit linki, puan, soru sayısı) + ne öğrendim (3 cümle: ne, nasıl çalışıyor, nerede kullanırım)"})}</details>
       </div></div>`;
   }).join("");
   const real=p.blocks.filter(b=>!b.nocheck), dn=real.filter(b=>ch[b.id]).length;
@@ -775,10 +1084,12 @@ function renderToday(){
   const e=S.eod[k]||{};
   $("eodDone").value=e.done||"";$("eodStuck").value=e.stuck||"";$("eodNext").value=e.next||"";$("eodScore").value=e.score||"";
   $("streakPill").textContent="🔥 "+streak();
+  const act=allCourses().filter(c=>cst(c.id).st==="Devam Ediyor"&&c.id!=="cs50p"&&nextMod(c));
+  $("dayCourses").innerHTML=act.length&&p.mode!=="sifir"&&p.ph.id!=="fin"?`<div class="card"><div class="row between"><h3>Aktif kurs</h3><button class="ghost small" id="goLearn">Kurslar ›</button></div>${act.map(c=>{const m=nextMod(c),pr=cProg(c);return `<div class="small" style="margin-top:6px"><b>${esc(c.name)}</b> · ${pr.done}/${pr.tot}<br>Sıradaki: ${esc(m.t)}${m.dur?" ("+m.dur+" dk)":""}</div>`;}).join("")}<div class="small muted" style="margin-top:6px">Yeri: hafta içi 2 akşam D bloğunun yerine ya da Cumartesi akşamı. Pazar öğleden sonrası değil.</div></div>`:"";
+  const gl=$("goLearn"); if(gl) gl.onclick=()=>tab("learn");
 }
 function bindToday(){
   $("blocks").addEventListener("change",ev=>{const id=ev.target.dataset.ck;if(!id)return;(S.checks[view]||(S.checks[view]={}))[id]=ev.target.checked;save();renderToday();});
-  $("blocks").addEventListener("input",ev=>{const id=ev.target.dataset.nt;if(!id)return;(S.notes[view]||(S.notes[view]={}))[id]=ev.target.value;save();});
   $("threeFixed").addEventListener("change",ev=>{const id=ev.target.dataset.fx;if(!id)return;fixedOf(view)[id]=ev.target.checked;save();renderToday();if(dayDone(view))toast("Zincir sağlam: 3/3");});
   $("modeSeg").addEventListener("click",ev=>{const m=ev.target.dataset.m;if(!m)return;
     if(m==="yogun"){const wk=monday(parse(view));let n=0;for(let i=0;i<7;i++){const kk=key(addD(wk,i));if(kk!==view&&S.mode[kk]==="yogun"&&phaseOf(kk).id!=="fin")n++;}if(n>=3&&phaseOf(view).id!=="fin")toast("Bu hafta 4. Yoğun gün: sorun plan; Pazar'da haftalık yükü azalt.");}
@@ -830,6 +1141,10 @@ function renderSunday(){
   const W=S.li.weeks, ks=Object.keys(W).sort().reverse();
   const tot=ks.reduce((s,k)=>s+(+W[k].conn||0),0)+10*(S.li.setup[11]?1:0), posts=ks.filter(k=>W[k].post).length;
   $("liTotals").textContent=`Toplam ≈ ${tot} bağlantı · ${posts} gönderi`;
+  const wi=Math.floor(diff(key(monday(new Date())),D.W1)/7), postWeek=wi%2===1;
+  $("liWeekType").textContent=postWeek?"Paylaşım haftası":"Bağlantı haftası"; $("liWeekType").className="pill "+(postWeek?"acc":"");
+  $("liWeekTask").innerHTML=postWeek?"<b>1 Build in Public paylaşımı</b> (aşağıdaki şablonla: bu haftaki commit hikâyen) + <b>5 yeni mühendis / İK bağlantısı</b> (not ekleyerek).":"<b>5 yeni mühendis / İK bağlantısı</b> (Fırat mezunları, Baykar / ASELSAN / banka mühendisleri) + gelen mesajlara cevap. Paylaşım gelecek hafta.";
+  $("liTexts").innerHTML=LI_TEXT.map(([t,x],i)=>`<div><div class="row between"><b class="small">${esc(t)}</b><button class="small" data-lic="${i}">Kopyala</button></div><div class="copybox">${esc(x)}</div></div>`).join("");
   $("liTable").innerHTML=ks.length?`<tr><th>Hafta</th><th class="num">Bağlantı</th><th>Gönderi</th></tr>`+ks.slice(0,12).map(k=>`<tr><td>${fmt(k)}</td><td class="num ${(+W[k].conn||0)<3?"cell-bad":""}">${W[k].conn||0}</td><td>${W[k].post?"✔ "+esc(W[k].postTxt||""):"—"}</td></tr>`).join(""):"";
 }
 function bindSunday(){
@@ -839,6 +1154,7 @@ function bindSunday(){
   $("inboxList").addEventListener("change",ev=>{const i=ev.target.dataset.ib;if(i!==undefined){S.inbox[+i].done=ev.target.checked;save();renderSunday();}});
   $("liSetup").addEventListener("change",ev=>{const i=ev.target.dataset.li;if(i!==undefined){S.li.setup[i]=ev.target.checked;save();renderSunday();}});
   $("liWeek").addEventListener("change",()=>{const w=S.li.weeks[key(monday(parse($("liWeek").value)))]||{};$("liConn").value=w.conn||"";$("liPost").value=w.post?"1":"";$("liPostTxt").value=w.postTxt||"";});
+  $("liTexts").addEventListener("click",ev=>{const i=ev.target.dataset.lic;if(i!==undefined)copyText(LI_TEXT[+i][1],LI_TEXT[+i][0]+" kopyalandı");});
   $("liSave").onclick=()=>{const wk=key(monday(parse($("liWeek").value||TODAY())));S.li.weeks[wk]={conn:+$("liConn").value||0,post:!!$("liPost").value,postTxt:$("liPostTxt").value};save();renderSunday();toast("LinkedIn haftası kaydedildi");};
 }
 
@@ -937,7 +1253,7 @@ function kpiAuto(wk){
   const li=S.li.weeks[wk]||{};
   return {deep:Math.round(deep/6)/10,commit,eng,sleepBad:7-sleep,yog,sif,full,conn:li.conn||0,post:li.post?1:0};
 }
-const KPI_MAN=[["q","Final sorusu çözülen",""],["mock","Tam süreli deneme",""],["tests","BayiAI test artışı",""],["neet","NeetCode (çözüme bakmadan)",""],["sql","LeetCode SQL 50",""],["words","Yeni Anki kelimesi",""],["units","Grammar ünitesi",""]];
+const KPI_MAN=[["q","Final sorusu çözülen",""],["mock","Tam süreli deneme",""],["tests","BayiAI test artışı",""],["neet","NeetCode (çözüme bakmadan)",""],["sql","LeetCode SQL 50",""]];
 function renderKpi(){
   const wk=kView, m=parse(wk), A=kpiAuto(wk), T=kpiTargets(wk), M=S.kpi[wk]||{};
   $("kpiTitle").textContent="KPI · "+fmt(m)+" – "+fmt(addD(m,6));
@@ -952,7 +1268,14 @@ function renderKpi(){
   h+=row("Yoğun / Sıfır gün",A.yog+" / "+A.sif,"≤ 3 / ≤ 2",A.yog<=3&&A.sif<=2,0);
   h+=row("LinkedIn hedefli bağlantı",A.conn,T.conn,A.conn>=3,0);
   KPI_MAN.forEach(([id,name])=>{const tg=T[id];if(!tg&&M[id]===undefined)return;const v=M[id]??"";const thr={q:.7,mock:1,tests:.6,neet:.66,sql:.66,words:.66,units:.5}[id];h+=row(name,v,tg||null,v===""?true:(+v>=tg*thr),1,id);});
+  { let w=0,u=0; for(let i=0;i<7;i++){const kk=key(addD(m,i)); w+=+S.en.words[kk]||0;} u=Object.values(S.en.units).filter(d=>d>=wk&&d<=key(addD(m,6))).length;
+    if(T.words) h+=row("Yeni Anki kelimesi (İngilizce sekmesi)",w,T.words,w>=T.words*.66,0);
+    if(T.units) h+=row("Grammar ünitesi (İngilizce sekmesi)",u,T.units,u>=T.units*.5,0);
+    const md=allCourses().reduce((n,c)=>{const s=cst(c.id);return n+Object.values(s.mods).filter(x=>x.d>=wk&&x.d<=key(addD(m,6))).length;},0);
+    const hasAct=allCourses().some(c=>cst(c.id).st==="Devam Ediyor"&&c.id!=="cs50p");
+    if(hasAct||md) h+=row("Kurs modülü bitti",md,hasAct?2:null,md>=2,0); }
   $("kpiTable").innerHTML=h;
+  renderTotals();
   const r=S.reviews[wk]||{};$("rv1").value=r.a||"";$("rv2").value=r.b||"";$("rv3").value=r.c||"";
   // geçmiş
   let hh=`<tr><th>Hafta</th><th class="num">Saat</th><th class="num">Commit</th><th class="num">İng.</th><th class="num">Tam gün</th><th class="num">NeetCode</th><th class="num">Bağlantı</th></tr>`;
@@ -1014,6 +1337,7 @@ function renderSet(){
   const res=gnoCalc();
   $("gOut").innerHTML=res?`Projeksiyon: <b>${res.proj.toFixed(2)}</b> (mevcut ${(+g.cur).toFixed(2)}) · ASELSAN/STM barajı 2,50: ${res.proj>=2.5?"<b>açılıyor</b>":"<b>açılmıyor</b>"} · 2,75: ${res.proj>=2.75?"açılıyor":"açılmıyor"}${COURSES.some(c=>c.alis==="Alttan"&&!(g.rows[c.id]||{}).old)?"<div class='small'>Eski notlar girilmeden alttan dersler yeni kredi gibi hesaplanır; eski notları OBS'den gir.</div>":""}`:"Mevcut GNO ve OBS'deki toplam ağırlığı (AKTS ya da kredi) gir.";
   $("springList").innerHTML=S.cfg.spring.map((x,i)=>`<div class="grid g2" style="grid-template-columns:1fr 1fr auto"><input data-spn="${i}" placeholder="Ders adı" value="${esc(x.name)}"><input data-spm="${i}" placeholder="Modül (örn. Operasyon paneli)" value="${esc(x.module||"")}"><button class="ghost danger" data-spx="${i}">×</button></div>`).join("")||'<div class="small muted">Henüz ders yok. Bahar\'ın ilk haftasında gir.</div>';
+  $("cName").value=S.cfg.name||"";$("cGoal").value=S.en.goal||1500;$("cBase").value=S.en.base||0;
   $("lastBackup").textContent=S.lastBackup?"Son yedek: "+S.lastBackup:"Henüz yedek alınmadı.";
 }
 function bindSet(){
@@ -1025,6 +1349,9 @@ function bindSet(){
   $("gTotal").addEventListener("input",()=>{S.cfg.gno.total=$("gTotal").value;save();renderSetLite();});
   $("gBasis").addEventListener("change",()=>{S.cfg.gno.basis=$("gBasis").value;save();renderSet();});
   $("gTable").addEventListener("change",ev=>{const o=ev.target.dataset.go,e=ev.target.dataset.ge;const r=S.cfg.gno.rows[o||e]||(S.cfg.gno.rows[o||e]={});if(o)r.old=ev.target.value;if(e)r.exp=ev.target.value;save();renderSet();});
+  $("cName").addEventListener("input",()=>{S.cfg.name=$("cName").value;save();});
+  $("cGoal").addEventListener("change",()=>{S.en.goal=Math.max(100,+$("cGoal").value||1500);save();});
+  $("cBase").addEventListener("change",()=>{S.en.base=Math.max(0,+$("cBase").value||0);save();});
   $("springAdd").onclick=()=>{S.cfg.spring.push({name:"",module:""});save();renderSet();};
   $("springList").addEventListener("input",ev=>{const n=ev.target.dataset.spn,m=ev.target.dataset.spm;if(n!==undefined)S.cfg.spring[+n].name=ev.target.value;if(m!==undefined)S.cfg.spring[+m].module=ev.target.value;save();});
   $("springList").addEventListener("click",ev=>{const x=ev.target.dataset.spx;if(x!==undefined){S.cfg.spring.splice(+x,1);save();renderSet();}});
@@ -1041,16 +1368,345 @@ function renderNeed(){
 function renderSetLite(){ const res=gnoCalc(); if(res) renderSet(); else $("gOut").textContent="Mevcut GNO ve OBS'deki toplam ağırlığı (AKTS ya da kredi) gir."; }
 
 /* ============================================================
+   ORTAK: NOT EDİTÖRÜ + AI DENETÇİ + KAVRAM KONTROLÜ
+   scope: "d|gün|blok"  "m|kurs|modül"  "c|kurs"  "p|proje"
+   ============================================================ */
+const nrm=s=>(" "+String(s||"").toLocaleLowerCase("tr").replace(/[ıİ]/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a").replace(/[,;:!?"'’“”\n\r\t]/g," ").replace(/\s+/g," ")+" ");
+const nkw=k=>k.toLocaleLowerCase("tr").replace(/[ıİ]/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/â/g,"a");
+CONCEPTS.forEach(c=>c.kwm=c.kw.map(nkw).map(k=>{ if(k.trim().length<=5&&/^[a-z0-9]/.test(k)){ const r=new RegExp("[^a-z0-9]"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")); return t=>r.test(t); } return t=>t.includes(k); }));
+function detect(text){ const t=nrm(text); return CONCEPTS.filter(c=>c.kwm.some(f=>f(t))).map(c=>c.id); }
+function allCourses(){ return LEARN.concat((S.learn.custom||[]).map(c=>({...c,custom:1}))); }
+function courseDef(id){ return allCourses().find(c=>c.id===id); }
+function cst(id){ const L=S.learn.c; if(!L[id]){ const d=courseDef(id)||{}; L[id]={st:d.st||"Sırada",mods:{},note:"",fb:"",pct:0}; (d.pre||[]).forEach(m=>L[id].mods[m]={d:"2026-11-01",n:"",fb:""}); } return L[id]; }
+function mst(cid,mid){ const c=cst(cid); return c.mods[mid]||(c.mods[mid]={d:"",n:"",fb:""}); }
+function pst(id){ const P=S.proj; if(!P[id]){ const d=PROJ.find(p=>p.id===id)||{}; P[id]={name:d.name||"",stack:d.stack||"",link:d.link||"",ders:"",problem:d.problem||"",decision:d.decision||"",result:d.result||"",role:d.role||"",tasks:(d.tasks||[]).map(t=>({t,d:""})),note:"",fb:""}; } return P[id]; }
+
+function scopeGet(s,field){ const [t,a,b]=s.split("|");
+  if(t==="d") return field==="n"?((S.notes[a]||{})[b]||""):((S.fb[a]||{})[b]||"");
+  if(t==="m") return mst(a,b)[field]||"";
+  if(t==="c") return cst(a)[field==="n"?"note":"fb"]||"";
+  if(t==="p") return pst(a)[field==="n"?"note":"fb"]||""; return ""; }
+function scopeSet(s,field,v){ const [t,a,b]=s.split("|");
+  if(t==="d"){ const o=field==="n"?(S.notes[a]||(S.notes[a]={})):(S.fb[a]||(S.fb[a]={})); o[b]=v; }
+  else if(t==="m") mst(a,b)[field]=v;
+  else if(t==="c") cst(a)[field==="n"?"note":"fb"]=v;
+  else if(t==="p") pst(a)[field==="n"?"note":"fb"]=v;
+  save(); }
+function scopeCtx(s){ const [t,a,b]=s.split("|");
+  if(t==="d"){ const bl=dayPlan(a).blocks.find(x=>x.id===b)||{}; return {title:bl.t||"Görev",why:bl.why||"",expect:null,kind:"görev"}; }
+  if(t==="m"){ const c=courseDef(a)||{name:a,mods:[]}; const m=(c.mods||[]).find(x=>x.id===b)||{t:b,c:[]}; return {title:c.name+" → "+m.t,why:c.why||"",expect:m.c&&m.c.length?m.c:null,kind:"kurs"}; }
+  if(t==="c"){ const c=courseDef(a)||{name:a,mods:[]}; const ex=[...new Set((c.mods||[]).flatMap(m=>m.c||[]))]; return {title:c.name,why:c.why||"",expect:ex.length?ex:null,kind:"kurs"}; }
+  if(t==="p"){ const p=pst(a); return {title:p.name+" projesi",why:p.stack,expect:null,kind:"proje"}; }
+  return {title:"",why:"",expect:null,kind:""}; }
+
+function whoAmI(){ const n=(S.cfg.name||"").trim(); return n?("Ben "+n+"."):"Ben bir yazılım mühendisliği 4. sınıf öğrencisiyim."; }
+function mentorPrompt(s){ const c=scopeCtx(s), note=scopeGet(s,"n").trim();
+  const what=c.kind==="kurs"?`'${c.title}' kursunda`:c.kind==="proje"?`'${c.title}' kapsamında`:`Bugün '${c.title}' kapsamında`;
+  const amac=c.why?` (amacı: ${c.why})`:"";
+  const exp=c.expect?`\nBu konuda beklenen kavramlar: ${c.expect.map(i=>CON[i]?CON[i].n:i).join(", ")}.`:"";
+  return `${whoAmI()} ${what}${amac} şunları yaptım ve öğrendim: '${note||"(not yazmadım)"}'.${exp}\nKıdemli bir yazılım mühendisi ve staj mülakatçısı gözüyle beni denetle: 1) Bu konuda öğrenmeyi unuttuğum veya eksik bıraktığım kritik yerler neler? 2) Bu konu gerçek hayatta (BayiAI, Okutio, FastAPI veya kurumsal projelerde) tam olarak neyin ne olduğu, nerede ve ne işe yaradığı nedir? 3) Baykar, ASELSAN veya banka staj mülakatlarında buradan hangi sorular çıkar ve nasıl cevaplamalıyım?`; }
+function copyText(t,msg){ const done=()=>toast(msg||"Kopyalandı");
+  if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done)); } else fallbackCopy(t,done); }
+function fallbackCopy(t,done){ const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");done();}catch(e){toast("Kopyalanamadı: metni elle seç");}a.remove(); }
+
+function conceptFeedback(s){
+  const c=scopeCtx(s), note=scopeGet(s,"n"), found=detect(note);
+  const words=note.trim().split(/\s+/).filter(Boolean).length;
+  let h="";
+  if(words<25) h+=`<div class="banner small">Not kısa (${words} kelime). 3 cümle kuralı: <b>Ne öğrendim?</b> · <b>Nasıl çalışıyor?</b> · <b>Nerede kullanırım (BayiAI / staj)?</b></div>`;
+  const item=(id,ok)=>{const k=CON[id];return `<div class="fbi ${ok?"ok":"miss"}"><b>${ok?"✓":"✗"} ${esc(k.n)}</b>${ok?"":`<div class="small">${esc(k.a)}</div>`}<div class="small muted">Ne işe yarar: ${esc(k.why)}</div><div class="small">Mülakatta: <i>${esc(k.q)}</i></div></div>`;};
+  if(c.expect){
+    const cov=c.expect.filter(i=>found.includes(i)), miss=c.expect.filter(i=>!found.includes(i));
+    h+=`<div class="row between"><b>Kavram kapsamı: ${cov.length}/${c.expect.length}</b><span class="pill ${miss.length?"warn":"ok"}">${miss.length?miss.length+" eksik":"tam"}</span></div>`;
+    h+=miss.map(i=>item(i,0)).join("")+cov.map(i=>item(i,1)).join("");
+    const extra=found.filter(i=>!c.expect.includes(i));
+    if(extra.length) h+=`<div class="small muted">Notunda ayrıca geçen: ${extra.map(i=>esc(CON[i].n)).join(", ")}</div>`;
+    if(miss.length) h+=`<button class="small" data-act="cards" data-ids="${miss.join(",")}">Eksik ${miss.length} kavramı Hata Defteri'ne tekrar kartı yap</button>`;
+  } else {
+    if(!found.length) h+=`<div class="small">Notunda tanıdığım bir kavram yok. Kavramın adını açık yaz (ör. "Dependency Injection", "LEFT JOIN", "interrupt"). Derin denetim için <b>AI Mentora Denetlet</b>'i kullan.</div>`;
+    else {
+      h+=`<b>Notunda geçen kavramlar (${found.length})</b>`+found.map(i=>item(i,1)).join("");
+      const seen=mentionedSet(); const fams=[...new Set(found.map(i=>CON[i].f))];
+      const sug=CONCEPTS.filter(k=>fams.includes(k.f)&&!found.includes(k.id)&&!seen.has(k.id)).slice(0,3);
+      if(sug.length){ h+=`<div class="small" style="margin-top:4px"><b>Aynı alanda hiç yazmadığın konular:</b></div>`+sug.map(k=>item(k.id,0)).join("");
+        h+=`<button class="small" data-act="cards" data-ids="${sug.map(k=>k.id).join(",")}">Bu ${sug.length} konuyu Hata Defteri'ne ekle</button>`; }
+    }
+  }
+  return `<div class="fb">${h}</div>`;
+}
+function noteEditor(s,o){ o=o||{}; const n=scopeGet(s,"n"), f=scopeGet(s,"fb");
+  return `<div class="ne">
+    <textarea data-ns="${esc(s)}" placeholder="${esc(o.ph||"3 cümle: Ne öğrendim? Nasıl çalışıyor? Nerede kullanırım (BayiAI / staj)?")}">${esc(n)}</textarea>
+    <div class="row"><button class="small" data-act="save" data-s="${esc(s)}">Kaydet</button><button class="small primary" data-act="ai" data-s="${esc(s)}">AI Mentora Denetlet (Prompt Kopyala)</button><button class="small ghost" data-act="chk" data-s="${esc(s)}">Hızlı kavram kontrolü</button></div>
+    <div data-fo="${esc(s)}"></div>
+    <label class="f">AI Denetçi Geri Bildirimi (Eksikler & Mülakat Notu)<textarea data-fs="${esc(s)}" placeholder="AI'dan gelen cevabı buraya yapıştır ve sakla…" style="min-height:${f?90:44}px">${esc(f)}</textarea></label>
+  </div>`; }
+function mentionedSet(){ const T=[];
+  Object.values(S.notes).forEach(o=>Object.values(o).forEach(v=>T.push(v)));
+  Object.values(S.eod).forEach(e=>T.push(e.done||""));
+  Object.values(S.learn.c).forEach(c=>{T.push(c.note||"");Object.values(c.mods||{}).forEach(m=>T.push(m.n||""));});
+  Object.entries(S.proj).forEach(([id,p])=>{const d=PROJ.find(x=>x.id===id)||{};T.push(p.note||"");["problem","decision","result"].forEach(f=>{if(p[f]&&p[f]!==d[f])T.push(p[f]);});});
+  return new Set(detect(T.join(" \n "))); }
+function addCards(ids){ let n=0;
+  ids.forEach(id=>{const k=CON[id];if(!k)return;if(S.errors.some(e=>e.topic===k.q&&e.due!=="9999-12-31"))return;
+    S.errors.push({id:"e"+Date.now()+id,area:FAM_ERR[k.f]||"Algoritma",topic:k.q,why:"Eksik kavram: "+k.n,fix:k.a+" · "+k.why,box:0,due:key(addD(new Date(),1)),created:TODAY(),hist:[]});n++;});
+  save(); toast(n?n+" kart eklendi · yarın Hata Defteri'nde":"Kartlar zaten defterde"); }
+const NOTE_RERENDER=()=>{const t=(location.hash||"#today").slice(1);if(RENDER[t])RENDER[t]();};
+function bindNotes(){
+  document.addEventListener("input",ev=>{const t=ev.target;
+    if(t.dataset.ns!==undefined) scopeSet(t.dataset.ns,"n",t.value);
+    else if(t.dataset.fs!==undefined) scopeSet(t.dataset.fs,"fb",t.value);});
+  document.addEventListener("click",ev=>{const b=ev.target.closest("[data-act]");if(!b)return;const s=b.dataset.s,a=b.dataset.act;
+    if(a==="save"){ save(); toast("Not kaydedildi"); NOTE_RERENDER(); }
+    else if(a==="ai"){ if(!scopeGet(s,"n").trim()){toast("Önce notunu yaz");return;} copyText(mentorPrompt(s),"Denetim promptu kopyalandı, AI sohbetine yapıştır!"); }
+    else if(a==="chk"){ const o=[...document.querySelectorAll("[data-fo]")].find(x=>x.dataset.fo===s); if(o) o.innerHTML=o.innerHTML?"":conceptFeedback(s); }
+    else if(a==="cards"){ addCards(b.dataset.ids.split(",")); b.disabled=true; }
+  });
+}
+
+/* ============================================================
+   KURSLAR SEKMESİ
+   ============================================================ */
+let lFilter="Tümü"; const openC=new Set(), openM=new Set();
+function cProg(c){ const s=cst(c.id); const req=(c.mods||[]).filter(m=>!m.opt);
+  if(!req.length) return {done:0,tot:0,pct:s.st==="Tamamlandı"?100:(+s.pct||0)};
+  const done=req.filter(m=>s.mods[m.id]&&s.mods[m.id].d).length; return {done,tot:req.length,pct:Math.round(done/req.length*100)}; }
+function nextMod(c){ const s=cst(c.id); return (c.mods||[]).find(m=>!m.opt&&!(s.mods[m.id]&&s.mods[m.id].d)); }
+function finishCourse(c){ const s=cst(c.id); if(s.st==="Tamamlandı"&&s.li) return; s.st="Tamamlandı"; s.done=s.done||TODAY();
+  if(!s.li){ S.inbox.push({t:"LinkedIn → Lisanslar ve sertifikalar: "+c.name+(c.cert?" ("+c.cert+")":""),d:TODAY(),done:false}); S.inbox.push({t:"CV'ye ekle: "+c.name,d:TODAY(),done:false}); s.li=1; }
+  save(); toast("Tebrikler! LinkedIn + CV görevi Pazar kutusuna eklendi"); }
+function renderLearn(){
+  const C=allCourses(); C.forEach(c=>cst(c.id));
+  const st=c=>cst(c.id).st;
+  const act=C.filter(c=>st(c)==="Devam Ediyor"), fin=C.filter(c=>st(c)==="Tamamlandı");
+  const modsDone=C.reduce((n,c)=>n+cProg(c).done,0), modsTot=C.reduce((n,c)=>n+cProg(c).tot,0);
+  $("lSum").innerHTML=[["Toplam kurs",C.length],["Devam eden",act.length],["Tamamlanan",fin.length],["Sertifika",fin.filter(c=>c.cert).length],["Modül",modsDone+"/"+modsTot]].map(([t,v])=>`<div class="stat"><b>${v}</b><span>${t}</span></div>`).join("");
+  $("lWarn").innerHTML=act.length>2?`<div class="banner">Aynı anda ${act.length} kurs "Devam Ediyor". Kural: en fazla 2 (biri CS50P). Fazlası hiçbirini bitirmemek demek: birini "Sırada"ya al.</div>`:"";
+  $("lFilter").innerHTML=["Tümü",...LSTAT,...LCAT].map(f=>`<button class="${f===lFilter?"primary":""} small" data-lf="${f}">${f}</button>`).join("");
+  const ord={"Devam Ediyor":0,"Sırada":1,"Tamamlandı":2};
+  let L=C.filter(c=>lFilter==="Tümü"||st(c)===lFilter||c.cat===lFilter).sort((a,b)=>ord[st(a)]-ord[st(b)]);
+  $("lList").innerHTML=L.map(c=>{
+    const s=cst(c.id), p=cProg(c), nm=nextMod(c), open=openC.has(c.id)||(openC.size===0&&s.st==="Devam Ediyor"&&!openC.has("_init"));
+    const mods=(c.mods||[]).map(m=>{const ms=s.mods[m.id]||{}; const mk=c.id+"|"+m.id; const hasN=!!(ms.n&&ms.n.trim());
+      return `<div class="mod ${ms.d?"done":""}">
+        <label class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:8px"><input type="checkbox" data-md="${esc(mk)}" ${ms.d?"checked":""} style="width:20px;height:20px;min-height:0;margin-top:2px">
+        <span style="flex:1"><span class="mt">${esc(m.t)}</span> <span class="small muted">${m.dur?m.dur+" dk":""}${m.opt?" · isteğe bağlı":""}${ms.d&&ms.d!=="2026-11-01"?" · "+fmt(ms.d):""}</span>${hasN?' <span class="pill ok">Not eklendi</span>':""}${ms.fb?' <span class="pill acc">AI notu</span>':""}
+        ${m.tip?`<div class="small muted">Odak: ${esc(m.tip)}</div>`:""}</span></label>
+        <details ${openM.has(mk)?"open":""} data-om="${esc(mk)}"><summary>Bu modülde ne öğrendim?</summary>${noteEditor("m|"+mk)}</details></div>`;}).join("");
+    return `<details class="course card" ${open?"open":""} data-oc="${esc(c.id)}">
+      <summary><div class="row between" style="flex-wrap:nowrap"><div><b>${esc(c.name)}</b><div class="small muted">${esc(c.prov||"")}${c.cat?" · "+esc(c.cat):""}${c.when?" · "+esc(c.when):""}</div></div>
+        <span class="pill ${s.st==="Tamamlandı"?"ok":s.st==="Devam Ediyor"?"acc":""}">${esc(s.st)}</span></div>
+        <div class="row" style="margin-top:6px;flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${p.pct}%"></i></div><span class="small mono">${p.tot?p.done+"/"+p.tot:p.pct+"%"}</span></div>
+        ${nm&&s.st==="Devam Ediyor"?`<div class="small" style="margin-top:4px">Sıradaki: <b>${esc(nm.t)}</b>${nm.dur?" · "+nm.dur+" dk":""}</div>`:""}</summary>
+      <div class="grid" style="gap:8px;margin-top:10px">
+        <div class="row"><select data-cs="${esc(c.id)}" style="width:auto">${LSTAT.map(x=>`<option ${x===s.st?"selected":""}>${x}</option>`).join("")}</select>
+          ${c.link?`<a class="btn small" href="${esc(c.link)}" target="_blank" rel="noopener">Kursa git ↗</a>`:""}
+          ${!p.tot?`<label class="small row">İlerleme %<input type="number" min="0" max="100" data-cp="${esc(c.id)}" value="${esc(s.pct||0)}" style="width:80px"></label>`:""}
+          ${c.custom?`<button class="small ghost danger" data-cdel="${esc(c.id)}">Sil</button>`:""}</div>
+        ${c.why?`<div class="small"><b>Neden:</b> ${esc(c.why)}</div>`:""}
+        ${c.use?`<div class="small"><b>Mülakatta / CV'de:</b> ${esc(c.use)}</div>`:""}
+        <div class="small muted">${c.cert?"Sertifika: "+esc(c.cert):""}${c.cost?" · "+esc(c.cost):""}${c.hrs?" · "+esc(c.hrs):""}</div>
+        ${mods?`<div class="list">${mods}</div>`:""}
+        <div class="card" style="background:var(--soft)"><h3>Bu kursta ne öğrendim? (genel)</h3>${noteEditor("c|"+c.id,{ph:"Kurs bitince: en önemli 3 şey, nerede kullanacağım, hâlâ anlamadığım yer."})}</div>
+      </div></details>`;}).join("")||'<div class="small muted">Bu filtrede kurs yok.</div>';
+  openC.add("_init");
+  renderConceptMap();
+}
+function renderConceptMap(){
+  const seen=mentionedSet(), card=new Set(S.errors.map(e=>e.topic));
+  const tot=CONCEPTS.length, n=CONCEPTS.filter(k=>seen.has(k.id)).length;
+  $("cmPill").textContent=n+"/"+tot+" kavram";
+  $("cMap").innerHTML=FAM_ORDER.map(f=>{const K=CONCEPTS.filter(k=>k.f===f); const m=K.filter(k=>seen.has(k.id)).length;
+    return `<div><div class="row between small"><b>${esc(FAM[f])}</b><span class="muted">${m}/${K.length}</span></div><div class="chips">${K.map(k=>`<button class="chip ${seen.has(k.id)?"on":""} ${card.has(k.q)?"cardk":""}" data-ck2="${k.id}">${esc(k.n)}</button>`).join("")}</div></div>`;}).join("");
+}
+function showConcept(id){ const k=CON[id]; if(!k) return;
+  $("cDetail").innerHTML=`<div class="fbi ok"><div class="row between"><b>${esc(k.n)}</b><span class="pill">${esc(FAM[k.f])}</span></div><div class="small">${esc(k.a)}</div><div class="small muted">Ne işe yarar: ${esc(k.why)}</div><div class="small">Mülakat sorusu: <i>${esc(k.q)}</i></div><div class="row"><button class="small" data-act="cards" data-ids="${k.id}">Bilemiyorum → Hata Defteri'ne ekle</button><button class="small ghost" id="cAsk">Soruyu AI'a sor (kopyala)</button></div></div>`;
+  $("cAsk").onclick=()=>copyText(`${whoAmI()} Staj mülakatına hazırlanıyorum. "${k.q}" sorusunu önce ben cevaplayacağım, sen kıdemli bir mülakatçı gibi cevabımı puanla (1–10), eksiklerimi söyle ve örnek bir ideal cevap ver. Konu: ${k.n}. Benim cevabım: `,"Soru kopyalandı, AI sohbetine yapıştır ve cevabını ekle");
+  $("cDetail").scrollIntoView({behavior:"smooth",block:"nearest"}); }
+function bindLearn(){
+  $("lFilter").addEventListener("click",ev=>{const f=ev.target.dataset.lf;if(f){lFilter=f;renderLearn();}});
+  $("lList").addEventListener("toggle",ev=>{const d=ev.target; if(d.dataset.oc){ d.open?openC.add(d.dataset.oc):openC.delete(d.dataset.oc);} if(d.dataset.om){ d.open?openM.add(d.dataset.om):openM.delete(d.dataset.om);} },true);
+  $("lList").addEventListener("change",ev=>{const t=ev.target;
+    if(t.dataset.md){ const [cid,mid]=t.dataset.md.split("|"); const ms=mst(cid,mid); ms.d=t.checked?TODAY():""; save();
+      const c=courseDef(cid); const s=cst(cid);
+      if(t.checked&&s.st==="Sırada"){ s.st="Devam Ediyor"; }
+      if(t.checked&&!(ms.n||"").trim()){ openM.add(t.dataset.md); toast("Modül bitti: şimdi 'Ne öğrendim'e 3 cümle yaz"); }
+      if(c&&!nextMod(c)&&(c.mods||[]).length) finishCourse(c);
+      openC.add(cid); renderLearn(); }
+    if(t.dataset.cs){ const c=courseDef(t.dataset.cs); cst(t.dataset.cs).st=t.value; if(t.value==="Tamamlandı") finishCourse(c); save(); openC.add(t.dataset.cs); renderLearn(); }
+    if(t.dataset.cp){ cst(t.dataset.cp).pct=Math.max(0,Math.min(100,+t.value||0)); if(+t.value>=100) finishCourse(courseDef(t.dataset.cp)); save(); renderLearn(); }
+  });
+  $("lList").addEventListener("click",ev=>{const id=ev.target.dataset.cdel; if(!id)return; if(!confirm("Bu kurs ve notları silinsin mi?"))return; S.learn.custom=S.learn.custom.filter(c=>c.id!==id); delete S.learn.c[id]; save(); renderLearn(); });
+  $("lAdd").onclick=()=>{ const name=$("lName").value.trim(); if(!name){toast("Kurs adı gerekli");return;}
+    const id="u"+Date.now(); const mods=$("lMods").value.split("\n").map(x=>x.trim()).filter(Boolean).map((t,i)=>({id:"m"+i,t,dur:0,c:[]}));
+    S.learn.custom.push({id,name,prov:$("lProv").value.trim(),cat:$("lCat").value,link:$("lLink").value.trim(),cert:$("lCert").value.trim(),mods,st:"Sırada"});
+    cst(id).st=$("lSt").value; ["lName","lProv","lLink","lCert","lMods"].forEach(x=>$(x).value=""); save(); openC.add(id); renderLearn(); toast("Kurs eklendi"); };
+  $("lCat").innerHTML=LCAT.map(c=>`<option>${c}</option>`).join(""); $("lSt").innerHTML=LSTAT.map(c=>`<option>${c}</option>`).join("");
+  $("cMap").addEventListener("click",ev=>{const id=ev.target.dataset.ck2; if(id) showConcept(id);});
+}
+
+/* ============================================================
+   PROJELER SEKMESİ
+   ============================================================ */
+const openP=new Set(["bayi"]);
+function allProj(){ return PROJ.map(p=>p.id).concat(S.projCustom||[]); }
+function renderProj(){
+  const ids=allProj(); let tt=0,td=0;
+  $("pList").innerHTML=ids.map(id=>{const p=pst(id); const def=PROJ.find(x=>x.id===id)||{}; const d=p.tasks.filter(t=>t.d).length; tt+=p.tasks.length; td+=d;
+    const pct=p.tasks.length?Math.round(d/p.tasks.length*100):0; const cardOk=p.problem&&p.decision&&p.result;
+    return `<details class="card" ${openP.has(id)?"open":""} data-op="${esc(id)}">
+      <summary><div class="row between" style="flex-wrap:nowrap"><div><b>${esc(p.name)}</b><div class="small muted">${esc(p.stack)}</div></div><span class="pill ${cardOk?"ok":"warn"}">${cardOk?"Mülakat kartı hazır":"Kart eksik"}</span></div>
+      <div class="row" style="margin-top:6px;flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${pct}%"></i></div><span class="small mono">${d}/${p.tasks.length}</span></div></summary>
+      <div class="grid" style="gap:10px;margin-top:10px">
+        ${def.spring||!def.id?`<div class="grid g2"><label class="f">Proje / ders adı<input data-pf="${esc(id)}|name" value="${esc(p.name)}"></label><label class="f">Kullanılan teknoloji<input data-pf="${esc(id)}|stack" value="${esc(p.stack)}"></label></div>`:`<label class="f">Kullanılan teknoloji<input data-pf="${esc(id)}|stack" value="${esc(p.stack)}"></label>`}
+        <label class="f">Link (repo / canlı)<input data-pf="${esc(id)}|link" value="${esc(p.link)}" placeholder="https://github.com/aydnomer/…"></label>
+        ${p.link?`<a class="small" href="${esc(/^https?:/.test(p.link)?p.link:"https://"+p.link)}" target="_blank" rel="noopener">Aç ↗</a>`:""}
+        <div><h3>Kalan işler</h3><div class="list" style="margin-top:6px">${p.tasks.map((t,i)=>`<label class="row" style="flex-wrap:nowrap;align-items:flex-start"><input type="checkbox" data-pt="${esc(id)}|${i}" ${t.d?"checked":""} style="width:20px;height:20px;min-height:0;margin-top:2px"><span class="small" style="flex:1;${t.d?"text-decoration:line-through;opacity:.6":""}">${esc(t.t)}${t.d?` <span class="muted">· ${fmt(t.d)}</span>`:""}</span><button class="ghost small danger" data-ptx="${esc(id)}|${i}">×</button></label>`).join("")}</div>
+          <div class="row" style="margin-top:6px;flex-wrap:nowrap"><input data-pnew="${esc(id)}" placeholder="Yeni alt görev"><button class="small" data-padd="${esc(id)}">Ekle</button></div></div>
+        <div class="card" style="background:var(--soft)"><h3>Mülakat kartı</h3>
+          <div class="grid" style="margin-top:6px">
+            <label class="f">Çözülen sorun (kimin, hangi derdi?)<textarea data-pf="${esc(id)}|problem">${esc(p.problem)}</textarea></label>
+            <label class="f">Mülakatta anlatılacak mimari karar (neden bu teknoloji / desen?)<textarea data-pf="${esc(id)}|decision">${esc(p.decision)}</textarea></label>
+            <label class="f">Sonuç / ölçülebilir etki (sayı ver: test, kullanıcı, süre, skor)<textarea data-pf="${esc(id)}|result">${esc(p.result)}</textarea></label>
+            <label class="f">Benim rolüm<input data-pf="${esc(id)}|role" value="${esc(p.role)}"></label>
+          </div>
+          <div class="row" style="margin-top:6px"><button class="small" data-ppitch="${esc(id)}">30 sn'lik anlatımı kopyala</button></div>
+          <details style="margin-top:6px"><summary class="small">Bu projede ne öğrendim + AI denetimi</summary>${noteEditor("p|"+id,{ph:"Bu projede öğrendiğim en önemli teknik şey, yaptığım hata, bugün olsa neyi farklı yapardım."})}</details>
+        </div>
+        ${def.id?"":`<button class="small ghost danger" data-pdel="${esc(id)}">Projeyi sil</button>`}
+      </div></details>`;}).join("");
+  $("pSum").textContent=`${td}/${tt} görev · ${ids.filter(id=>{const p=pst(id);return p.problem&&p.decision&&p.result;}).length}/${ids.length} mülakat kartı hazır`;
+}
+function pitch(id){ const p=pst(id); return `${p.name}: ${p.problem||"[çözülen sorun]"} Bunun için ${p.stack} kullandım. En önemli kararım: ${p.decision||"[mimari karar]"} Sonuç: ${p.result||"[ölçülebilir sonuç]"}${p.role?" Rolüm: "+p.role+".":""}`; }
+function bindProj(){
+  $("pList").addEventListener("toggle",ev=>{const d=ev.target;if(d.dataset.op){d.open?openP.add(d.dataset.op):openP.delete(d.dataset.op);}},true);
+  $("pList").addEventListener("input",ev=>{const t=ev.target;if(!t.dataset.pf)return;const [id,f]=t.dataset.pf.split("|");pst(id)[f]=t.value;save();});
+  $("pList").addEventListener("change",ev=>{const t=ev.target;
+    if(t.dataset.pt){const [id,i]=t.dataset.pt.split("|");pst(id).tasks[+i].d=t.checked?TODAY():"";save();renderProj();}
+    if(t.dataset.pf&&["name","stack","link"].includes(t.dataset.pf.split("|")[1])) renderProj();});
+  $("pList").addEventListener("click",ev=>{const t=ev.target;
+    if(t.dataset.ptx){const [id,i]=t.dataset.ptx.split("|");pst(id).tasks.splice(+i,1);save();renderProj();}
+    if(t.dataset.padd){const id=t.dataset.padd;const inp=[...document.querySelectorAll("[data-pnew]")].find(x=>x.dataset.pnew===id);const v=inp.value.trim();if(!v)return;pst(id).tasks.push({t:v,d:""});save();renderProj();}
+    if(t.dataset.ppitch) copyText(pitch(t.dataset.ppitch),"30 sn'lik anlatım kopyalandı: sesli oku, 2 kez");
+    if(t.dataset.pdel){if(!confirm("Proje silinsin mi?"))return;S.projCustom=S.projCustom.filter(x=>x!==t.dataset.pdel);delete S.proj[t.dataset.pdel];save();renderProj();}});
+  $("pNew").onclick=()=>{const n=$("pNewName").value.trim();if(!n){toast("Proje adı gerekli");return;}const id="p"+Date.now();S.projCustom.push(id);const p=pst(id);p.name=n;p.tasks=PTASK_GEN.map(t=>({t,d:""}));$("pNewName").value="";openP.add(id);save();renderProj();};
+}
+
+/* ============================================================
+   İNGİLİZCE SEKMESİ
+   ============================================================ */
+const NIGHT=[["anki","20 dk Anki (yeni + tekrar)"],["gram","20 dk Essential Grammar in Use"],["listen","5 dk dinleme (News in Levels / BBC 6 Minute English)"]];
+function enTotal(){ return (+S.en.base||0)+Object.values(S.en.words).reduce((s,v)=>s+(+v||0),0); }
+function enStreak(){ let n=0,d=new Date(); const ok=k=>(+S.en.words[k]||0)>0||NIGHT.every(([i])=>(S.en.night[k]||{})[i]); if(!ok(key(d))) d=addD(d,-1); while(ok(key(d))){n++;d=addD(d,-1);} return n; }
+function renderEng(){
+  const k=TODAY(), tot=enTotal(), goal=+S.en.goal||1500, today=+S.en.words[k]||0;
+  const wk=monday(new Date()); let week=0; for(let i=0;i<7;i++) week+=+S.en.words[key(addD(wk,i))]||0;
+  $("enWords").innerHTML=`<div class="row between"><div><b style="font-size:1.6rem">${tot}</b> <span class="muted">/ ${goal} kelime</span></div><span class="pill ${enStreak()?"ok":""}">🔥 ${enStreak()} gün seri</span></div>
+    <div class="bar" style="margin:8px 0"><i style="width:${Math.min(100,tot/goal*100)}%;background:var(--eng)"></i></div>
+    <div class="small muted">Bugün +${today} · bu hafta +${week} (hedef 175) · ${tot>=goal?"Hedef tamam!":"kalan "+(goal-tot)+" kelime ≈ "+Math.ceil((goal-tot)/25)+" gün"}</div>`;
+  const U=S.en.units, done=Object.keys(U).length, plan=engUnit(k);
+  const last14=Object.values(U).filter(d=>diff(k,d)<=13&&diff(k,d)>=0).length;
+  const eta=last14>=3?Math.ceil((115-done)/(last14/14)):null;
+  $("enUnitsSum").innerHTML=`<b>${done}</b>/115 ünite bitti · kalan <b>${115-done}</b> · plana göre bugün Ünite <b>${plan}</b>${eta!==null&&done<115?` · bu hızla ≈ ${eta} günde biter (${fmt(addD(new Date(),eta))})`:""}`;
+  $("enUnits").innerHTML=Array.from({length:115},(_,i)=>i+1).map(n=>`<button class="unit ${U[n]?"on":""} ${n===plan?"plan":""}" data-un="${n}" title="${U[n]?"Bitti: "+fmt(U[n]):"Ünite "+n}">${n}</button>`).join("");
+  const nt=S.en.night[k]||{};
+  $("enNight").innerHTML=NIGHT.map(([i,t])=>`<label class="row" style="flex-wrap:nowrap"><input type="checkbox" data-en="${i}" ${nt[i]?"checked":""} style="width:20px;height:20px;min-height:0">${t}</label>`).join("");
+  let h=""; for(let i=13;i>=0;i--){const kk=key(addD(new Date(),-i));const o=S.en.night[kk]||{};const c=NIGHT.filter(([x])=>o[x]).length;h+=`<span class="hm l${c}" title="${fmt(kk)}: ${c}/3"></span>`;}
+  $("enHeat").innerHTML=h;
+  const ef=S.ef.slice().sort((a,b)=>a.d<b.d?-1:1); const last=ef[ef.length-1];
+  $("enErasmus").innerHTML=`${S.cfg.erasmus?`Erasmus dil sınavına <b>${diff(S.cfg.erasmus,k)}</b> gün (${fmt(S.cfg.erasmus)}).`:"Erasmus sınav tarihini Ayarlar'a gir."} ${last?`Son EF SET: <b>${last.s}</b> (${fmt(last.d)}).`:"Henüz EF SET girilmedi (KPI → Aylık rapor)."}`;
+}
+function bindEng(){
+  const addW=n=>{const k=TODAY();S.en.words[k]=Math.max(0,(+S.en.words[k]||0)+n);save();renderEng();};
+  $("enAdd25").onclick=()=>{addW(25);toast("+25 kelime");};
+  $("enAddN").onclick=()=>{const n=parseInt($("enN").value,10);if(!n)return;addW(n);$("enN").value="";};
+  $("enUndo").onclick=()=>addW(-25);
+  $("enUnits").addEventListener("click",ev=>{const n=ev.target.dataset.un;if(!n)return;if(S.en.units[n])delete S.en.units[n];else S.en.units[n]=TODAY();save();renderEng();});
+  $("enNight").addEventListener("change",ev=>{const i=ev.target.dataset.en;if(!i)return;const k=TODAY();const o=S.en.night[k]||(S.en.night[k]={});o[i]=ev.target.checked;
+    if(NIGHT.every(([x])=>o[x])){fixedOf(k).eng=true;toast("Gece rutini tamam · 'Gece İngilizcesi' işaretlendi");} save();renderEng();});
+}
+
+/* ============================================================
+   KPI: TOPLAM İLERLEME VS KALAN İŞLER
+   ============================================================ */
+function schoolProgress(){ let t=0,d=0; for(let x=parse(D.START);key(x)<=D.FINALS_END;x=addD(x,1)){const k=key(x);const ch=S.checks[k]||{};dayPlan(k).blocks.forEach(b=>{if(b.a==="school"&&!b.nocheck&&b.dur>0){t++;if(ch[b.id])d++;}});} return [d,t]; }
+function renderTotals(){
+  const C=allCourses(); const md=C.reduce((n,c)=>n+cProg(c).done,0), mt=C.reduce((n,c)=>n+cProg(c).tot,0);
+  const cf=C.filter(c=>cst(c.id).st==="Tamamlandı").length;
+  const [sd,stt]=schoolProgress();
+  const P=allProj().map(pst); const ptd=P.reduce((n,p)=>n+p.tasks.filter(t=>t.d).length,0), ptt=P.reduce((n,p)=>n+p.tasks.length,0);
+  const pc=P.filter(p=>p.problem&&p.decision&&p.result).length;
+  const sent=S.apps.filter(a=>!["Hazırlanıyor","Vazgeçildi"].includes(a.status)).length, appT=S.apps.filter(a=>a.status!=="Vazgeçildi").length;
+  const li=LI_STEPS.filter((_,i)=>S.li.setup[i]).length;
+  const seen=mentionedSet().size;
+  const R=[["Okul: 4 ders konu blokları (finale kadar)",sd,stt,"var(--school)"],["Kurs modülleri",md,mt,"var(--code)"],["Tamamlanan kurs",cf,C.length,"var(--code)"],["İngilizce kelime",enTotal(),+S.en.goal||1500,"var(--eng)"],["Murphy ünitesi",Object.keys(S.en.units).length,115,"var(--eng)"],["Proje alt görevleri",ptd,ptt,"var(--algo)"],["Proje mülakat kartı",pc,P.length,"var(--algo)"],["Başvuru gönderildi",sent,appT,"var(--admin)"],["LinkedIn kurulumu",li,LI_STEPS.length,"var(--admin)"],["Mülakat kavramı (notlarında geçen)",seen,CONCEPTS.length,"var(--acc)"]];
+  $("kpiTotals").innerHTML=R.map(([t,d,n,c])=>{const p=n?Math.round(d/n*100):0;return `<div class="tot"><div class="row between small"><span>${t}</span><span class="mono">${d}/${n} · kalan ${Math.max(0,n-d)}</span></div><div class="bar"><i style="width:${Math.min(100,p)}%;background:${c}"></i></div></div>`;}).join("");
+}
+
+/* ============================================================
+   KURS DEĞERLENDİRİCİ: "Bu kurs işime yarar mı?"
+   ============================================================ */
+const FAM_W={cs:3,sql:3,py:3,web:3,ai:3,git:2,algo:3,cloud:2,sec:1,mikro:1};
+function evalCourse(txt){
+  const t=nrm(txt), found=detect(txt), fams=[...new Set(found.map(i=>CON[i].f))];
+  const has=a=>a.some(w=>t.includes(nkw(w)));
+  let score=0; const why=[];
+  const fit=fams.reduce((s,f)=>s+(FAM_W[f]||0),0);
+  if(fams.length){ score+=Math.min(4,fit); why.push(["+","Hedef alanlarına dokunuyor: "+fams.map(f=>FAM[f]).join(", ")+"."]); }
+  else why.push(["−","Planındaki alanlardan (C#, SQL, Python, backend, AI, algoritma) birine açıkça dokunmuyor. Açıklamayı da yapıştırırsan daha iyi değerlendiririm."]);
+  if(has(["ucretsiz","free","bedava"])){score+=1;why.push(["+","Ücretsiz."]);}
+  if(has(["ucretli","paid","$","₺","tl ","fiyat","abonelik","subscription"])){score-=2;why.push(["−","Ücretli görünüyor. Aynı konunun ücretsizi neredeyse her zaman var."]);}
+  if(has(["sertifika","certificate","certification","badge","rozet","credly"])){score+=1;why.push(["+","Sertifika / rozet veriyor (LinkedIn'e eklenir)."]);}
+  if(has(["proje","project","hands-on","uygulamali","lab","capstone"])){score+=1;why.push(["+","Uygulamalı: GitHub'a koyabileceğin bir çıktı olabilir."]);}
+  if(has(["giris","introduction","beginner","baslangic","temel","fundamentals","101"])&&(fams.includes("cs")||fams.includes("py"))){score-=1;why.push(["−","Giriş seviyesi ve C#/Python'da sen bu seviyeyi geçtin; sadece sertifika için değer."]);}
+  if(has(["mulakat","interview","leetcode","neetcode","system design","sistem tasarim"])){score+=2;why.push(["+","Doğrudan mülakat hazırlığı."]);}
+  const C=allCourses(), active=C.filter(c=>cst(c.id).st==="Devam Ediyor");
+  const overlap=C.filter(c=>cst(c.id).st!=="Tamamlandı").filter(c=>{const cf=new Set((c.mods||[]).flatMap(m=>m.c||[]).map(i=>CON[i]&&CON[i].f));return fams.some(f=>cf.has(f));});
+  if(overlap.length>=2){score-=1;why.push(["−","Listende aynı alanı kapsayan "+overlap.length+" kurs zaten var: "+overlap.slice(0,3).map(c=>c.name.split("·")[0].trim()).join(", ")+"."]);}
+  const ph=phaseOf(TODAY()).id;
+  if(ph==="fin"){score-=2;why.push(["−","Finaller dönemindesin: yeni kurs şu an GNO'dan çalar."]);}
+  let verdict, cls, st;
+  if(score>=4&&active.length<2&&ph!=="fin"){verdict="Mantıklı, şimdi başlayabilirsin";cls="ok";st="Devam Ediyor";}
+  else if(score>=3){verdict="Mantıklı ama sonraya bırak ("+(active.length>=2?"şu an "+active.length+" kurs açık":"sıraya al")+")";cls="acc";st="Sırada";}
+  else if(score>=1){verdict="Şart değil, vaktin kalırsa";cls="warn";st="Sırada";}
+  else {verdict="Gerek yok, ekleme";cls="bad";st="";}
+  return {verdict,cls,st,why,fams,score};
+}
+function evalPrompt(name,desc){
+  const C=allCourses(); const list=s=>C.filter(c=>cst(c.id).st===s).map(c=>c.name).join("; ")||"yok";
+  return `${whoAmI()} Yazılım Mühendisliği 4. sınıfım. Hedefim 2027 yaz stajı (Baykar, ASELSAN, bankalar); odağım backend (C#/.NET, Python/FastAPI, SQL) ve yapay zekâ entegrasyonu. Şu an ${phaseOf(TODAY()).name} dönemindeyim; okul ve finaller önceliğim, günde ≈7 saat çalışıyorum.
+Devam eden kurslarım: ${list("Devam Ediyor")}.
+Sıradaki kurslarım: ${list("Sırada")}.
+
+Şu kursu (ekran görüntüsünü de ekledim) almalı mıyım?
+Kurs: ${name||"(ekran görüntüsünde)"}
+${desc?"Açıklama: "+desc:""}
+
+Kısa ve dürüst cevap ver: 1) Hedefime katkısı (1–10) ve neden. 2) Listemdeki kurslarla çakışıyor mu? 3) Ücret, süre, sertifika değeri. 4) Karar: Şimdi al / Sonraya bırak / Alma. 5) Alırsam hangi kursun yerine ve hangi haftada?`;
+}
+function bindEval(){
+  $("evRun").onclick=()=>{const name=$("evName").value.trim(),desc=$("evDesc").value.trim();if(!name&&!desc){toast("Kurs adını ya da açıklamasını yapıştır");return;}
+    const r=evalCourse(name+" \n "+desc);
+    $("evOut").innerHTML=`<div class="fb"><div class="row between"><b>Karar: ${esc(r.verdict)}</b><span class="pill ${r.cls}">puan ${r.score}</span></div>${r.why.map(([s,t])=>`<div class="small">${s==="+"?"✓":"✗"} ${esc(t)}</div>`).join("")}
+      <div class="small muted">Bu hızlı bir kural tabanlı değerlendirme. Emin değilsen "AI'a değerlendirt" ile ekran görüntüsünü de ekleyip sor.</div>
+      ${r.st?`<div class="row"><button class="small primary" id="evAdd">Listeye ekle (${r.st})</button></div>`:`<div class="row"><button class="small ghost" id="evAdd">Yine de ekle (Sırada)</button></div>`}</div>`;
+    $("evAdd").onclick=()=>{const id="u"+Date.now();const cat=r.fams.includes("ai")?"AI":r.fams.includes("cloud")?"Cloud":r.fams.includes("sec")?"Siber":r.fams.length?"Backend":"Diğer";
+      S.learn.custom.push({id,name:name||desc.slice(0,60),prov:"",cat,link:/^https?:\/\//.test(desc)?desc.split(/\s/)[0]:"",cert:"",why:r.why.filter(x=>x[0]==="+").map(x=>x[1]).join(" "),mods:[],st:r.st||"Sırada"});
+      cst(id).st=r.st||"Sırada";save();$("evName").value=$("evDesc").value="";$("evOut").innerHTML="";openC.add(id);renderLearn();toast("Kurs listeye eklendi");};};
+  $("evAI").onclick=()=>copyText(evalPrompt($("evName").value.trim(),$("evDesc").value.trim()),"Değerlendirme sorusu kopyalandı: AI sohbetine yapıştır, ekran görüntüsünü ekle");
+}
+
+/* ============================================================
    SEKME, TEMA, BAŞLANGIÇ
    ============================================================ */
-const RENDER={today:renderToday,week:renderWeek,sunday:renderSunday,apps:renderApps,errors:renderErrors,kpi:renderKpi,set:renderSet};
-function tab(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!=="t-"+t));RENDER[t]();scrollTo(0,0);try{history.replaceState(null,"","#"+t);}catch(e){}}
+const RENDER={today:renderToday,week:renderWeek,learn:renderLearn,proj:renderProj,eng:renderEng,sunday:renderSunday,apps:renderApps,errors:renderErrors,kpi:renderKpi,set:renderSet};
+function tab(t){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));document.querySelectorAll("main>section").forEach(s=>s.classList.toggle("hide",s.id!=="t-"+t));RENDER[t]();scrollTo(0,0);const nb=document.querySelector('nav.tabs button[data-t="'+t+'"]');if(nb&&nb.scrollIntoView)nb.scrollIntoView({inline:"center",block:"nearest"});try{history.replaceState(null,"","#"+t);}catch(e){}}
 function renderAll(){renderCountdowns();const t=(location.hash||"#today").slice(1);(RENDER[t]?tab(t):tab("today"));
   const k=TODAY(),ph=phaseOf(k);$("hSub").textContent=fmtL(k)+" · "+ph.name;}
 $("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)tab(b.dataset.t);});
 $("themeBtn").onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";localStorage.setItem(KEY+"_theme",r.dataset.theme);};
 (()=>{const t=localStorage.getItem(KEY+"_theme");if(t)document.documentElement.dataset.theme=t;})();
-bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();
+bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();
 renderAll();
 // gece yarısı geçince günü yenile
 let lastDay=TODAY();setInterval(()=>{if(TODAY()!==lastDay){if(view===lastDay)view=TODAY();lastDay=TODAY();renderAll();}},60000);
