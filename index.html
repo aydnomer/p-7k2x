@@ -103,6 +103,16 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .stat{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid}
 .stat b{font-size:1.3rem;font-variant-numeric:tabular-nums}.stat span{font-size:.78rem;color:var(--muted)}
+.vqadd{display:grid;grid-template-columns:1fr 1fr;gap:6px}.vqadd input{width:100%}
+.vqopt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.vqopt label{display:flex;flex-direction:column;gap:4px}
+.vqlist{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow:auto}
+.vqrow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px}
+.vqcard{border:1px solid var(--line);border-left:3px solid var(--eng);border-radius:10px;padding:12px;background:color-mix(in srgb,var(--eng) 6%,var(--card))}
+.vqq{font-size:1.5rem;font-weight:700;margin:6px 0 10px;word-break:break-word}
+.vqch{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vqch button{text-align:left;min-height:44px}
+.vqch button.right{border-color:var(--ok);background:var(--ok-soft)}.vqch button.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.vqfb{padding:8px 10px;border-radius:8px}.vqfb.ok{background:var(--ok-soft)}.vqfb.bad{background:var(--bad-soft)}
+@media (max-width:420px){.vqadd,.vqch{grid-template-columns:1fr}}
 details.kg{margin-top:8px;border:1px solid var(--line);border-left:3px solid var(--c,var(--acc));border-radius:10px;background:color-mix(in srgb,var(--c,var(--acc)) 6%,var(--card))}
 details.kg>summary{cursor:pointer;padding:8px 10px;font-size:.86rem;font-weight:600;color:var(--c,var(--acc))}
 details.kg .kgb{padding:2px 12px 12px;font-size:.88rem;line-height:1.55}
@@ -263,6 +273,25 @@ nav.tabs button{min-width:58px}
       <p class="small muted" style="margin:6px 0 0">Üçü de işaretlenince Bugün sekmesindeki "Gece İngilizcesi" kendiliğinden işaretlenir.</p></div>
     <div class="card"><h3>Anki kelime sayacı</h3><div id="enWords" style="margin-top:8px"></div>
       <div class="row" style="margin-top:8px"><button class="primary" id="enAdd25">+25 Kelime Ekle</button><input id="enN" type="number" placeholder="Başka sayı" style="width:110px"><button id="enAddN">Ekle</button><button class="ghost small" id="enUndo">−25 geri al</button></div></div>
+    <div class="card"><h3>Kelime Defterim</h3><div class="small" id="vqStat" style="margin:6px 0 8px"></div>
+      <div class="vqadd"><input id="vqEn" placeholder="İngilizce (ör. reliable)" autocomplete="off" autocapitalize="off"><input id="vqTr" placeholder="Türkçe anlamı (ör. güvenilir)" autocomplete="off"></div>
+      <input id="vqEx" placeholder="Örnek cümle (isteğe bağlı): This library is very reliable." autocomplete="off" style="margin-top:6px;width:100%">
+      <div class="row" style="margin-top:8px"><button class="primary" id="vqAddB">Kelimeyi ekle</button><label class="small row" style="gap:6px"><input type="checkbox" id="vqCount" checked style="width:18px;height:18px;min-height:0">Günlük sayaca da ekle</label></div>
+      <details style="margin-top:10px"><summary class="small">Toplu ekle (Anki'den veya defterden yapıştır)</summary>
+        <p class="small muted" style="margin:6px 0">Her satıra bir kelime: <code>reliable = güvenilir</code> veya <code>reliable - güvenilir</code>. İsteğe bağlı üçüncü kısım örnek cümle: <code>reliable = güvenilir = This tool is reliable.</code></p>
+        <textarea id="vqBulk" rows="5" placeholder="deploy = yayına almak&#10;reliable = güvenilir&#10;improve = geliştirmek"></textarea>
+        <button id="vqBulkB" style="margin-top:6px">Hepsini ekle</button></details>
+      <details style="margin-top:6px"><summary class="small">Kelime listesi ve düzenleme</summary>
+        <input id="vqSearch" placeholder="Ara…" style="margin:8px 0;width:100%"><div id="vqList" class="vqlist"></div>
+        <button class="ghost small" id="vqAiEx" style="margin-top:8px">AI ile örneği olmayan kelimelere cümle üret</button></details></div>
+    <div class="card"><h3>Kelime Sınavı</h3>
+      <div class="vqopt">
+        <label class="small">Hangi kelimeler<select id="vqScope"><option value="due">Tekrarı gelenler (önerilen)</option><option value="today">Bugün eklediklerim</option><option value="week">Son 7 gün</option><option value="weak">Zayıf olduklarım</option><option value="all">Hepsi (karışık)</option></select></label>
+        <label class="small">Soru türü<select id="vqMode"><option value="mix">Karışık</option><option value="mc">Anlamını seç (EN → TR)</option><option value="type">İngilizcesini yaz (TR → EN)</option><option value="cloze">Cümlede boşluk doldur</option><option value="sent">Cümle kur (AI kontrol eder)</option></select></label>
+        <label class="small">Soru sayısı<select id="vqNum"><option>10</option><option selected>20</option><option>30</option><option value="999">Hepsi</option></select></label>
+      </div>
+      <button class="primary" id="vqStart" style="margin-top:10px">Sınavı başlat</button>
+      <div id="vqBox" style="margin-top:12px"></div></div>
     <div class="card"><h3>Essential Grammar in Use · ünite haritası</h3><div class="small" id="enUnitsSum" style="margin:6px 0 8px"></div><div class="units" id="enUnits"></div>
       <p class="small muted" style="margin:8px 0 0">Mavi çerçeve: plana göre bugünkü ünite. Bitirdiğin üniteye dokun, yeşile döner.</p></div>
   </section>
@@ -429,7 +458,7 @@ nav.tabs button{min-width:58px}
       <div class="row"><button class="primary" id="expBtn">JSON indir</button><label class="btn">JSON yükle<input type="file" id="impFile" accept="application/json" class="hide"></label><button class="danger" id="resetBtn">Her şeyi sıfırla</button></div>
       <div class="small muted" id="lastBackup" style="margin-top:6px"></div>
     </div>
-    <div class="card small muted">Sürüm 2.4 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
+    <div class="card small muted">Sürüm 2.5 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
   </section>
 </main>
 
@@ -837,7 +866,7 @@ const DEF = () => ({
   v:1, checks:{}, notes:{}, mode:{}, fixed:{}, eod:{}, inbox:[],
   apps:DEFAULT_APPS.map((a,i)=>({id:"a"+i,name:a[0],type:a[1],deadline:a[2],target:a[3],req:a[4],est:a[5],link:a[6],notes:a[7],status:"Hazırlanıyor"})),
   errors:[], kpi:{}, reviews:{}, li:{setup:{},weeks:{}}, ef:[],
-  fb:{}, chat:[], guides:{}, learn:{c:{},custom:[]}, proj:{}, projCustom:[], en:{words:{},units:{},night:{},base:0,goal:1500},
+  fb:{}, chat:[], guides:{}, learn:{c:{},custom:[]}, proj:{}, projCustom:[], en:{words:{},units:{},night:{},base:0,goal:1500,vocab:[],quiz:{}},
   cfg:{name:"",aiModel:"",aiModels:[],finals:{mikro:"",ntp:"",sayisal:"",pd:""},vize:{mikro:"",ntp:"",sayisal:"",pd:""},vw:40,pass:50,fmin:50,ntp:"",devx:"",erasmus:"",erasmusApp:"",
        gno:{cur:"",total:"",basis:"akts",rows:{mikro:{old:"",exp:"CC"},ntp:{old:"",exp:"CC"},sayisal:{old:"",exp:"CC"},pd:{old:"",exp:"CC"}}},
        spring:[]},
@@ -1663,6 +1692,7 @@ function renderEng(){
   let h=""; for(let i=13;i>=0;i--){const kk=key(addD(new Date(),-i));const o=S.en.night[kk]||{};const c=NIGHT.filter(([x])=>o[x]).length;h+=`<span class="hm l${c}" title="${fmt(kk)}: ${c}/3"></span>`;}
   $("enHeat").innerHTML=h;
   const ef=S.ef.slice().sort((a,b)=>a.d<b.d?-1:1); const last=ef[ef.length-1];
+  renderVocab();
   $("enErasmus").innerHTML=`${S.cfg.erasmus?`Erasmus dil sınavına <b>${diff(S.cfg.erasmus,k)}</b> gün (${fmt(S.cfg.erasmus)}).`:"Erasmus sınav tarihini Ayarlar'a gir."} ${last?`Son EF SET: <b>${last.s}</b> (${fmt(last.d)}).`:"Henüz EF SET girilmedi (KPI → Aylık rapor)."}`;
 }
 function bindEng(){
@@ -1673,6 +1703,135 @@ function bindEng(){
   $("enUnits").addEventListener("click",ev=>{const n=ev.target.dataset.un;if(!n)return;if(S.en.units[n])delete S.en.units[n];else S.en.units[n]=TODAY();save();renderEng();});
   $("enNight").addEventListener("change",ev=>{const i=ev.target.dataset.en;if(!i)return;const k=TODAY();const o=S.en.night[k]||(S.en.night[k]={});o[i]=ev.target.checked;
     if(NIGHT.every(([x])=>o[x])){fixedOf(k).eng=true;toast("Gece rutini tamam · 'Gece İngilizcesi' işaretlendi");} save();renderEng();});
+}
+
+/* ============================================================
+   İNGİLİZCE · KELİME DEFTERİ + SINAV (aralıklı tekrar)
+   ============================================================ */
+const VQ_INT=[0,1,3,7,14,30];
+function vqAll(){ if(!Array.isArray(S.en.vocab)) S.en.vocab=[]; return S.en.vocab; }
+function vqNorm(s){ return String(s||"").toLocaleLowerCase("tr").replace(/[’']/g,"'").replace(/[.!?,;:]+$/,"").replace(/\s+/g," ").trim(); }
+function vqEnNorm(s){ return vqNorm(s).replace(/^(to|a|an|the) /,""); }
+function vqDue(w){ return !w.due||w.due<=TODAY(); }
+function vqWeak(w){ return (w.w||0)>0&&((w.w||0)>=(w.r||0)||(w.box||0)<=1); }
+function vqAdd(en,tr,ex,count){
+  en=String(en||"").trim(); tr=String(tr||"").trim(); ex=String(ex||"").trim(); if(!en||!tr) return 0;
+  const V=vqAll(), f=V.find(x=>vqEnNorm(x.en)===vqEnNorm(en));
+  if(f){ if(!vqNorm(f.tr).split(/\s*[,/;]\s*/).includes(vqNorm(tr))) f.tr+=", "+tr; if(ex&&!f.ex) f.ex=ex; return 0; }
+  V.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),en,tr,ex,d:TODAY(),box:0,due:TODAY(),r:0,w:0});
+  if(count){ const k=TODAY(); S.en.words[k]=(+S.en.words[k]||0)+1; }
+  return 1; }
+function vqMark(w,ok){ w.last=TODAY(); if(ok){ w.r=(w.r||0)+1; w.box=Math.min(5,(w.box||0)+1); } else { w.w=(w.w||0)+1; w.box=0; }
+  w.due=key(addD(new Date(),VQ_INT[w.box]||0)); }
+function vqLvl(w){ return ["Yeni","1 gün","3 gün","1 hafta","2 hafta","Öğrenildi"][w.box||0]; }
+function renderVocab(){
+  const V=vqAll(), t=TODAY();
+  const td=V.filter(w=>w.d===t).length, due=V.filter(vqDue).length, weak=V.filter(vqWeak).length, learned=V.filter(w=>(w.box||0)>=5).length;
+  $("vqStat").innerHTML=V.length?`Defterde <b>${V.length}</b> kelime · bugün eklenen <b>${td}</b> · tekrarı gelen <b>${due}</b> · zayıf <b>${weak}</b> · öğrenildi <b>${learned}</b>`:"Henüz kelime yok. Öğrendiğin kelimeleri ekle; biriktikçe kendini sınayabilirsin.";
+  const q=vqNorm($("vqSearch").value);
+  const L=V.filter(w=>!q||vqNorm(w.en).includes(q)||vqNorm(w.tr).includes(q)).slice().reverse().slice(0,200);
+  $("vqList").innerHTML=L.length?L.map(w=>`<div class="vqrow"><div><b>${esc(w.en)}</b> <span class="muted">· ${esc(w.tr)}</span>${(w.ex||w.aiex)?`<div class="small muted">${esc(w.ex||w.aiex)}${w.ex?"":" (AI)"}</div>`:""}<div class="small muted">${fmt(w.d)} · ${vqLvl(w)} · ✓${w.r||0} ✗${w.w||0}</div></div><button class="ghost small" data-vqdel="${w.id}" aria-label="Sil">Sil</button></div>`).join(""):`<div class="small muted">Kayıt yok.</div>`;
+}
+let VQ=null;
+function vqPool(scope){ const V=vqAll(), t=TODAY(), w7=key(addD(new Date(),-6));
+  return {today:V.filter(w=>w.d===t),week:V.filter(w=>w.d>=w7),due:V.filter(vqDue),weak:V.filter(vqWeak),all:V.slice()}[scope]||V.slice(); }
+function vqShuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function vqCloze(w){ const ex=w.ex||w.aiex||""; if(!ex) return null; const re=new RegExp("\\b"+w.en.trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[a-z]*\\b","i"); return re.test(ex)?ex.replace(re,"_____"):null; }
+function vqPickType(w,mode,n){
+  const can={mc:n>=4,type:true,cloze:!!vqCloze(w)&&n>=4,sent:true};
+  if(mode!=="mix") return can[mode]?mode:(can.mc?"mc":"type");
+  const opts=["mc","mc","type","type"]; if(can.cloze) opts.push("cloze","cloze"); if(localStorage.getItem(AIKEY)) opts.push("sent");
+  const o=opts.filter(x=>can[x]); return o[Math.floor(Math.random()*o.length)]; }
+function vqStart(){
+  const pool=vqPool($("vqScope").value), V=vqAll();
+  if(!pool.length){ $("vqBox").innerHTML=`<div class="small muted">Bu seçimde kelime yok. ${V.length?"Başka bir kapsam seç (ör. 'Hepsi').":"Önce Kelime Defterim'e kelime ekle."}</div>`; return; }
+  const n=+$("vqNum").value, mode=$("vqMode").value;
+  const due=pool.filter(vqDue), rest=pool.filter(w=>!vqDue(w));
+  const items=vqShuffle(due).concat(vqShuffle(rest)).slice(0,n);
+  VQ={q:vqShuffle(items).map(w=>({id:w.id,type:vqPickType(w,mode,V.length)})),i:0,ok:0,wrong:[],answered:false};
+  vqRender(); }
+function vqW(id){ return vqAll().find(x=>x.id===id); }
+function vqRender(){
+  const box=$("vqBox"); if(!VQ) { box.innerHTML=""; return; }
+  if(VQ.i>=VQ.q.length){ const tot=VQ.q.length, p=Math.round(VQ.ok/tot*100);
+    box.innerHTML=`<div class="vqcard"><div style="font-size:1.4rem"><b>${VQ.ok}/${tot}</b> doğru · %${p}</div>
+      <div class="small muted" style="margin:4px 0 8px">${p>=90?"Harika, bu kelimeler oturuyor.":p>=70?"İyi gidiyor; yanlışlar yarın tekrar gelecek.":"Yanlışları hemen bir kez daha çalış; yarın yine sorulacaklar."}</div>
+      ${VQ.wrong.length?`<b class="small">Yanlış yaptıkların</b><div class="vqlist">${VQ.wrong.map(id=>{const w=vqW(id);return w?`<div class="vqrow"><div><b>${esc(w.en)}</b> <span class="muted">· ${esc(w.tr)}</span></div></div>`:""}).join("")}</div>
+      <button class="primary" id="vqRetry" style="margin-top:8px">Yanlışları tekrar sor</button>`:""}
+      <button id="vqAgain" style="margin-top:8px">Yeni sınav</button></div>`;
+    S.en.quiz=S.en.quiz||{}; const k=TODAY(); const o=S.en.quiz[k]||(S.en.quiz[k]={n:0,ok:0}); o.n+=tot; o.ok+=VQ.ok; save(); renderVocab(); return; }
+  const it=VQ.q[VQ.i], w=vqW(it.id); if(!w){ VQ.i++; return vqRender(); }
+  const head=`<div class="row between small muted"><span>Soru ${VQ.i+1}/${VQ.q.length}</span><span>✓ ${VQ.ok}</span></div><div class="bar" style="margin:6px 0 10px"><i style="width:${VQ.i/VQ.q.length*100}%;background:var(--eng)"></i></div>`;
+  let body="";
+  if(it.type==="mc"||it.type==="cloze"){
+    const others=vqShuffle(vqAll().filter(x=>x.id!==w.id));
+    if(it.type==="mc"){ const ch=vqShuffle([w].concat(others.slice(0,3)));
+      body=`<div class="small muted">Bu kelimenin anlamı ne?</div><div class="vqq">${esc(w.en)}</div><div class="vqch">${ch.map(c=>`<button data-vqc="${c.id}">${esc(c.tr)}</button>`).join("")}</div>`; }
+    else { const ch=vqShuffle([w].concat(others.slice(0,3)));
+      body=`<div class="small muted">Boşluğa hangi kelime gelir?</div><div class="vqq" style="font-size:1.05rem">${esc(vqCloze(w))}</div><div class="vqch">${ch.map(c=>`<button data-vqc="${c.id}">${esc(c.en)}</button>`).join("")}</div>`; }
+  } else if(it.type==="type"){
+    body=`<div class="small muted">İngilizcesini yaz</div><div class="vqq">${esc(w.tr)}</div><div class="row" style="flex-wrap:nowrap"><input id="vqIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="İngilizce…" style="flex:1"><button class="primary" id="vqOk">Kontrol</button></div>`;
+  } else {
+    body=`<div class="small muted">Bu kelimeyle İngilizce bir cümle kur</div><div class="vqq">${esc(w.en)} <span class="muted" style="font-size:.9rem">(${esc(w.tr)})</span></div><textarea id="vqIn" rows="2" placeholder="Cümleni yaz…"></textarea><button class="primary" id="vqOk" style="margin-top:6px">${localStorage.getItem(AIKEY)?"AI kontrol etsin":"Kontrol"}</button>`;
+  }
+  box.innerHTML=`<div class="vqcard">${head}${body}<div id="vqFb" style="margin-top:10px"></div></div>`;
+  VQ.answered=false; const inp=$("vqIn"); if(inp){ inp.focus(); if(it.type==="type") inp.addEventListener("keydown",e=>{if(e.key==="Enter")$("vqOk").click();}); }
+}
+function vqLev(a,b){ const m=a.length,n=b.length; if(Math.abs(m-n)>2) return 9; const d=Array.from({length:m+1},(_,i)=>[i]); for(let j=1;j<=n;j++) d[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); return d[m][n]; }
+function vqAnswer(ok,msg){
+  if(VQ.answered) return; VQ.answered=true;
+  const it=VQ.q[VQ.i], w=vqW(it.id); vqMark(w,ok); if(ok) VQ.ok++; else if(!VQ.wrong.includes(w.id)) VQ.wrong.push(w.id); save();
+  $("vqFb").innerHTML=`<div class="vqfb ${ok?"ok":"bad"}">${ok?"✓ Doğru":"✗ Yanlış"} ${msg||""}<div class="small" style="margin-top:4px"><b>${esc(w.en)}</b> = ${esc(w.tr)}${(w.ex||w.aiex)?`<br><i>${esc(w.ex||w.aiex)}</i>`:""}</div></div><button class="primary" id="vqNext" style="margin-top:8px">${VQ.i+1<VQ.q.length?"Sonraki →":"Sonucu gör"}</button>`;
+  $("vqBox").querySelectorAll("[data-vqc]").forEach(b=>{b.disabled=true; if(b.dataset.vqc===w.id) b.classList.add("right");});
+  const nx=$("vqNext"); nx.focus(); }
+async function vqCheck(){
+  const it=VQ.q[VQ.i], w=vqW(it.id), v=$("vqIn").value.trim(); if(!v) return;
+  if(it.type==="type"){
+    const vars=w.en.split(/\s*[,/;]\s*/).map(vqEnNorm), a=vqEnNorm(v);
+    if(vars.includes(a)) return vqAnswer(true);
+    if(vars.some(x=>{const d=vqLev(x,a);return (x.length>4&&d===1)||(x.length>=7&&d===2);})) return vqAnswer(true,`<span class="small">(küçük yazım hatası: <b>${esc(v)}</b>)</span>`);
+    return vqAnswer(false,`<span class="small">Senin cevabın: ${esc(v)}</span>`); }
+  // cümle kur
+  const re=new RegExp("\\b"+w.en.trim().split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g,"\\$&").slice(0,Math.max(3,w.en.trim().split(/\s+/)[0].length-1)),"i");
+  if(!localStorage.getItem(AIKEY)){
+    if(!re.test(v)) return vqAnswer(false,`<span class="small">Cümlede "${esc(w.en)}" geçmiyor.</span>`);
+    VQ.answered=false;
+    $("vqFb").innerHTML=`<div class="small">AI anahtarı yok, kendin değerlendir. ${w.ex?`Örnek: <i>${esc(w.ex)}</i>`:""}</div><div class="row" style="margin-top:6px"><button class="primary" data-vqself="1">Doğru kurdum</button><button data-vqself="0">Emin değilim / yanlış</button></div>`; return; }
+  const btn=$("vqOk");
+  await busy(btn,async()=>{
+    const t=await gemini(`İngilizce öğrenen Türk bir üniversite öğrencisiyim. "${w.en}" (${w.tr}) kelimesiyle şu cümleyi kurdum:\n"${v}"\n\nKısa değerlendir. İlk satır tam olarak "SONUÇ: DOĞRU" veya "SONUÇ: YANLIŞ" olsun (kelime doğru anlamda ve gramer doğruysa DOĞRU; küçük noktalama hatası DOĞRU sayılır). Sonra: 1) Düzeltilmiş cümle (gerekiyorsa), 2) Hatanın Türkçe tek cümlelik açıklaması, 3) Bu kelimeyle daha doğal bir örnek cümle. Toplam 5 satırı geçme.`);
+    const ok=/SONUÇ:\s*DOĞRU/i.test(t);
+    vqAnswer(ok,`<div style="margin-top:6px">${md(t.replace(/^.*SONUÇ:.*$/m,"").trim())}</div>`); });
+}
+async function vqAiExamples(btn){
+  const L=vqAll().filter(w=>!w.ex&&!w.aiex).slice(0,30); if(!L.length) return toast("Tüm kelimelerin örnek cümlesi var");
+  await busy(btn,async()=>{
+    const t=await gemini(`Aşağıdaki her İngilizce kelime için, kelimeyi AYNEN (aynı yazımla) içeren, B1 seviyesinde, yazılım/üniversite/gündelik hayatla ilgili kısa bir örnek cümle yaz. Sadece JSON dizi döndür, başka hiçbir şey yazma: [{"en":"kelime","ex":"cümle"}]\n\n${L.map(w=>`${w.en} (${w.tr})`).join("\n")}`);
+    let arr=[]; try{ arr=JSON.parse(t.replace(/^```(json)?|```$/gm,"").trim()); }catch(e){ throw new Error("AI cevabı okunamadı, tekrar dene."); }
+    let n=0; arr.forEach(o=>{ const w=L.find(x=>vqEnNorm(x.en)===vqEnNorm(o.en)); if(w&&o.ex){ w.aiex=String(o.ex).slice(0,240); n++; } });
+    save(); renderVocab(); toast(n+" kelimeye örnek cümle eklendi"); });
+}
+function bindVocab(){
+  const add=()=>{ const n=vqAdd($("vqEn").value,$("vqTr").value,$("vqEx").value,$("vqCount").checked);
+    if(!$("vqEn").value.trim()||!$("vqTr").value.trim()) return toast("İngilizce ve Türkçe alanını doldur");
+    toast(n?"Eklendi":"Bu kelime zaten vardı, anlam güncellendi"); $("vqEn").value=$("vqTr").value=$("vqEx").value=""; $("vqEn").focus(); save(); renderVocab(); renderEng(); };
+  $("vqAddB").onclick=add; ["vqTr","vqEx"].forEach(i=>$(i).addEventListener("keydown",e=>{if(e.key==="Enter")add();}));
+  $("vqBulkB").onclick=()=>{ let n=0,bad=0; $("vqBulk").value.split(/\n/).forEach(l=>{ l=l.trim(); if(!l) return;
+      const p=l.split(/\s*(?:=|\t|\s[-–—:]\s)\s*/); if(p.length<2){bad++;return;} n+=vqAdd(p[0],p[1],p.slice(2).join(" - "),$("vqCount").checked); });
+    save(); renderVocab(); renderEng(); $("vqBulk").value=""; toast(`${n} yeni kelime eklendi${bad?` · ${bad} satır okunamadı`:""}`); };
+  $("vqSearch").addEventListener("input",renderVocab);
+  $("vqList").addEventListener("click",e=>{ const id=e.target.dataset.vqdel; if(!id) return; const V=vqAll(), i=V.findIndex(x=>x.id===id); if(i<0) return;
+    const w=V[i]; V.splice(i,1); save(); renderVocab(); toast(`"${w.en}" silindi`); });
+  $("vqAiEx").onclick=e=>vqAiExamples(e.currentTarget);
+  $("vqStart").onclick=vqStart;
+  $("vqBox").addEventListener("click",e=>{ const t=e.target.closest("button"); if(!t||!VQ) return;
+    if(t.id==="vqNext"){ VQ.i++; return vqRender(); }
+    if(t.id==="vqOk") return vqCheck();
+    if(t.id==="vqAgain") return vqStart();
+    if(t.id==="vqRetry"){ VQ={q:vqShuffle(VQ.wrong).map(id=>({id,type:vqPickType(vqW(id),$("vqMode").value==="sent"?"sent":"type",vqAll().length)})),i:0,ok:0,wrong:[],answered:false}; return vqRender(); }
+    if(t.dataset.vqself) return vqAnswer(t.dataset.vqself==="1");
+    if(t.dataset.vqc&&!VQ.answered){ const ok=t.dataset.vqc===VQ.q[VQ.i].id; if(!ok) t.classList.add("wrong"); vqAnswer(ok); } });
 }
 
 /* ============================================================
@@ -3372,7 +3531,7 @@ function renderAll(){renderCountdowns();const t=(location.hash||"#today").slice(
 $("tabs").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b)tab(b.dataset.t);});
 $("themeBtn").onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");r.dataset.theme=cur==="dark"?"light":"dark";localStorage.setItem(KEY+"_theme",r.dataset.theme);};
 (()=>{const t=localStorage.getItem(KEY+"_theme");if(t)document.documentElement.dataset.theme=t;})();
-bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindAi();bindLock();bindGuide();
+bindToday();bindWeek();bindSunday();bindApps();bindErrors();bindKpi();bindSet();bindNotes();bindLearn();bindEval();bindProj();bindEng();bindVocab();bindAi();bindLock();bindGuide();
 renderAll();
 // gece yarısı geçince günü yenile
 let lastDay=TODAY();setInterval(()=>{if(TODAY()!==lastDay){if(view===lastDay)view=TODAY();lastDay=TODAY();renderAll();}},60000);
