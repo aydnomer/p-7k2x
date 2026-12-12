@@ -535,7 +535,7 @@ body.fb-on{padding-bottom:calc(140px + env(safe-area-inset-bottom))}body.fb-on .
       <div class="row" style="margin-top:8px"><button id="expBtn" class="ghost small">Sadece indir</button><label class="btn ghost small">Üzerine yaz (tam geri yükle)<input type="file" id="impFile" accept="application/json,.json" class="hide"></label><button class="danger small" id="resetBtn">Her şeyi sıfırla</button></div>
       <div class="small muted" id="lastBackup" style="margin-top:6px"></div>
     </div>
-    <div class="card small muted">Sürüm 3.4 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
+    <div class="card small muted">Sürüm 3.5 · Plan: Aşama 1 Stratejik Yol Haritası (5 Ara 2026). Normal gün ≈ 7 saat masa başı + 45 dk İngilizce.</div>
   </section>
 </main>
 
@@ -652,6 +652,77 @@ const CAMP = [
   "Deploy (Render/Railway), ortam değişkenleri","README: mimari diyagram, GIF, 3 ADR","Mülakat kartı + 2 dk demo videosu"]}];
 const INTERVIEW = ["STAR hikâyesi yaz: 'En zorlandığın proje' (BlockSentinel)","Baykar tipi sayısal-mantık testi (40 dk)","Teknik soru: REST ile WebSocket farkı, cevabı 2 dk sesli","STAR hikâyesi: 'Bir hatayı nasıl çözdün?'","Sayısal-mantık testi (40 dk)","Deneme mülakatı (Claude ile 5 soru, puanla)"];
 
+/* Gömülü / uç yapay zekâ yan kolu (finallerden sonra, günde ~60 dk). [başlık, nasıl, çıktı] */
+const EMB = [
+ ["C dili 1: kurulum, tipler, printf/scanf","gcc kur (Windows: MSYS2 ya da onlinegdb.com). Kaynak: Beej's Guide to C Programming Böl. 1–4. embedded-lab adında bir GitHub reposu aç.","5 küçük program, repoya push"],
+ ["C dili 2: kontrol yapıları, fonksiyonlar, header dosyaları","Fonksiyonları .h/.c olarak ayır; prototip ve include guard kullan.","Dört işlem hesap makinesi"],
+ ["C dili 3: diziler ve stringler","char dizisi ve '\\0' sonlandırıcı; strlen/strcpy'yi kendin yaz.","String ters çevirme + karakter sayma"],
+ ["C dili 4: pointer'lar 1 (adres, *, &, pointer aritmetiği)","Her satırda değişkenin adresini ve değerini printf ile yazdır, kâğıtta bellek kutuları çiz.","10 pointer alıştırması"],
+ ["C dili 5: pointer'lar 2 (dizi–pointer ilişkisi, fonksiyona pointer, malloc/free)","swap(int*,int*) yaz; dinamik dizi oluştur ve free et.","Dinamik dizi programı"],
+ ["C dili 6: struct, enum, typedef","SensorReading {zaman, x, y, z} struct'ı ile 100 kayıtlık dizi.","Mini sensör kayıt programı"],
+ ["Gömülü C 1: bit işlemleri (&, |, ^, ~, <<, >>)","BIT_SET/BIT_CLR/BIT_TOGGLE/BIT_CHECK makrolarını yaz; 8051'deki SETB/CLR/CPL ile karşılaştır.","bitops.h + 10 test"],
+ ["Gömülü C 2: stdint.h (uint8_t, int16_t), taşma, endianness","İki byte'ı int16_t'ye birleştiren fonksiyon (sensörler veriyi böyle verir).","bytes_to_int16 + testler"],
+ ["Gömülü C 3: volatile, const, static; bellek bölgeleri (stack, heap, .data, .bss)","Her anahtar kelime için 'olmasa ne olur?' örneği yaz.","Mülakat kartı: volatile neden gerekir?"],
+ ["Gömülü C 4: ring buffer (dairesel tampon)","Sabit boyutlu dizi + head/tail indeksleri; dolu/boş durumlarını test et.","ring_buffer.c + testler"],
+ ["Gömülü C 5: Makefile, çok dosyalı proje, preprocessor (#define, #ifdef)","Debug/release için #ifdef DEBUG ile log aç/kapat.","make ile derlenen proje"],
+ ["Haftalık mini proje: sensör simülatörü","Rastgele titreşim verisi üret, ring buffer'a yaz, eşik aşılınca 'SARSINTI' yaz.","embedded-lab/sim, README ile"],
+ ["ESP32 1 (Wokwi): LED, setup/loop, GPIO","wokwi.com'da ESP32 projesi aç; Arduino çerçevesiyle LED yak/söndür.","Wokwi linki README'de"],
+ ["ESP32 2: buton okuma, pull-up, debounce","Buton basış sayacı; zıplamayı (bounce) yazılımla engelle.","Buton sayacı"],
+ ["ESP32 3: kesmeler (attachInterrupt, ISR kuralları)","Butonu kesmeyle oku; ISR içinde kısa iş + volatile bayrak.","Kesmeli buton (8051 kesmeleriyle karşılaştır)"],
+ ["ESP32 4: millis() ile bloklamayan kod, donanım zamanlayıcıları","İki LED'i farklı hızda delay() kullanmadan yak.","Bloklamayan zamanlama"],
+ ["ESP32 5: UART/Serial, Serial Plotter","Sensör değerini bilgisayara gönder, grafiğini çiz.","Grafik ekran görüntüsü"],
+ ["ESP32 6: I2C ile MPU6050 ivmeölçer (Wokwi)","Wire kütüphanesiyle x, y, z oku; adres ve register kavramı.","x,y,z değerleri seri ekranda"],
+ ["Gerçek kart 1: ESP32-S3 kurulumu, Blink","Sürücü, kart seçimi, port; ilk yükleme.","Kartta LED yanıp sönüyor"],
+ ["Gerçek kart 2: PlatformIO + VS Code","Arduino IDE'den PlatformIO'ya geç; proje yapısı, seri monitör.","PlatformIO projesi repoda"],
+ ["Gerçek kart 3: MPU6050 gerçek bağlantı + sarsıntı eşiği","Masa sallanınca LED yansın; eşik değerini deneyle bul.","Kısa video"],
+ ["Haberleşme: SPI nedir; I2C / SPI / UART karşılaştırması","Hız, kablo sayısı, adresleme, tipik kullanım; tabloyu ezberle değil anla.","Karşılaştırma notu (mülakat sorusu)"],
+ ["Düşük güç: deep sleep + harici uyandırma (ext0/ext1)","Kart uyusun, sarsıntı pini uyandırsın; mümkünse akımı ölç.","Uyku/uyanma çalışıyor"],
+ ["Haftalık mini proje: sarsıntı dedektörü v0","Uyku → sarsıntıda uyan → seri porta zamanlı olay yaz → tekrar uyu.","Video + commit"],
+ ["Ses 1: I2S mikrofon (INMP441) bağlama","I2S ayarları (örnekleme frekansı 16 kHz), ham örnekleri oku.","Ham ses verisi seri ekranda"],
+ ["Ses 2: sesi bilgisayara aktar, Python'da dalga formu","Seri porttan oku, numpy + matplotlib ile çiz; vurma ve konuşmayı karşılaştır.","İki grafik"],
+ ["Ses 3: örnekleme, FFT, MFCC kavramları","Kısa okuma + Python'da bir kaydın FFT'sini çiz.","Kavram notları"],
+ ["ESP-IDF 1: kurulum, idf.py, menuconfig, hello_world","Arduino'nun altındaki resmi çerçeveyi tanı.","ESP-IDF projesi derlendi"],
+ ["FreeRTOS 1: task oluşturma, vTaskDelay, öncelik","İki task: biri LED, biri seri yazı.","2 task çalışıyor"],
+ ["FreeRTOS 2: queue ile task'lar arası veri","Sensör task'ı veriyi queue'ya koysun, işlem task'ı alsın.","Üretici–tüketici örneği"],
+ ["FreeRTOS 3: semaphore/mutex, ISR'den queue'ya (FromISR)","Kesme geldiğinde xQueueSendFromISR ile olay gönder.","Kesme → queue → task"],
+ ["FreeRTOS 4: watchdog, stack taşması, hata ayıklama","uxTaskGetStackHighWaterMark ile stack ölç; kasıtlı taşmayı gör.","Hata ayıklama notları"],
+ ["Mülakat kartı: süper döngü vs RTOS, race condition, priority inversion","Her biri için 2 cümle + bir örnek.","Kart Hata Defteri'nde"],
+ ["Haftalık mini proje: mikrofon task + sarsıntı task + olay queue","İki sensör ayrı task'larda, olaylar tek kuyrukta.","Commit + kısa video"],
+ ["Edge AI 1: Edge Impulse hesabı, ses verisi toplama","Telefonla 3 sınıf topla: vurma, düdük, gürültü (her biri ~3 dk).","Veri seti oluştu"],
+ ["Edge AI 2: veriyi çoğalt ve dengele","Farklı odalarda, farklı mesafelerden kayıt; sınıf sayıları eşit.","Her sınıftan ~10 dk"],
+ ["Edge AI 3: impulse tasarımı (MFCC + sınıflandırıcı), eğitim","Pencere boyutu, MFCC ayarları; ilk modeli eğit.","Doğruluk oranı not edildi"],
+ ["Edge AI 4: karışıklık matrisi ve yanlış alarm","Hangi sınıf hangisiyle karışıyor? Eşik ayarıyla yanlış alarmı azalt.","Kısa rapor"],
+ ["Edge AI 5: int8 nicemleme (quantization)","float32 ile int8 modelin boyut, hız ve doğruluğunu karşılaştır.","Karşılaştırma tablosu"],
+ ["Edge AI 6: modeli ESP32-S3'e yükle","Arduino kütüphanesi olarak dışa aktar, kartta canlı sınıflandırma.","Kartta çıkarım çalışıyor"],
+ ["Edge AI 7: ölçüm (karar süresi ms, RAM, Flash)","Her çıkarımın süresini ve bellek kullanımını kaydet.","Ölçüm tablosu README'de"],
+ ["Edge AI 8: anahtar kelime tanıma ('imdat', 'yardım')","Keyword spotting örneğini kendi kelimelerinle eğit.","KWS modeli"],
+ ["Edge AI 9: modelleri birleştir (çok sınıflı tek model)","vurma / düdük / imdat / gürültü tek modelde; RAM'e sığıyor mu?","Tek model kartta"],
+ ["Haftalık mini proje: ÇipKulak v0.1","Sarsıntı → uyan → dinle → sınıflandır → olayı seri porta yaz.","Demo videosu"],
+ ["ÇipKulak: olay istatistikleri","Son 10 dk sayaç, son ses zamanı, seyrelme tespiti.","İstatistik modülü + testler"],
+ ["ÇipKulak: kişi sayısı tahmini v0","Ses perdesi (pitch) farklarıyla '1 kişi / birden fazla olabilir'.","Basit tahmin, sınırları README'de"],
+ ["ÇipKulak: enerji ölçümü ve pil ömrü","Uyku ve dinleme modunda akım; pil ömrü hesabı.","Pil ömrü tablosu"],
+ ["LoRa 1: kavramlar (868 MHz, SF, menzil–hız dengesi, yasal sınırlar)","Kısa okuma; Türkiye'de görev döngüsü (duty cycle) sınırı.","Not"],
+ ["LoRa 2: iki kart arası mesaj (RadioLib)","Ping-pong örneği; RSSI ve SNR değerlerini oku.","Ping-pong çalışıyor"],
+ ["LoRa 3: kısa ikili mesaj formatı","struct → byte dizisi, CRC ekle; 20 byte'ın altında kal.","Mesaj formatı dokümanı"],
+ ["LoRa 4: alıcı kart → USB seri → bilgisayar","Alıcı gelen mesajı seri porta JSON satırı olarak yazsın.","Bilgisayarda mesajlar"],
+ [".NET 1: SerialPort ile okuyan Worker Service","Seri satırları parse edip logla.","Konsolda olaylar"],
+ [".NET 2: olayları SQL Server'a yaz (EF Core)","Olay tablosu + migration.","Tablo doluyor"],
+ [".NET 3: Web API + SignalR ile canlı yayın","Yeni olayı tüm istemcilere anında gönder.","Canlı akış"],
+ ["Panel: Leaflet harita + öncelik renkleri","Kırmızı/sarı/yeşil işaretler, tıklayınca detay.","Harita çalışıyor"],
+ ["Öncelik algoritması + birim testler","Ses türü, sıklık, seyrelme ve kişi sayısına göre puan.","Testler yeşil"],
+ ["Uçtan uca test: kart → LoRa → .NET → harita","Kampüste menzil testi yap, sonuçları kaydet.","Demo videosu"],
+ ["3D kasa tasarımı (Tinkercad)","Mikrofon deliği, montaj vidaları, pil yuvası; atölyede bas.","STL dosyası"],
+ ["README: mimari diyagram, ölçümler, sınırlar","Neyi yapabildiğini ve yapamadığını dürüstçe yaz.","README tamam"],
+ ["Görünürlük: LinkedIn gönderisi + CV'ye ÇipKulak","Demo videosu ve ölçüm tablosuyla kısa gönderi.","Gönderi yayında, CV güncel"]
+];
+function embOn(k){ const ph=phaseOf(k), wd=dow(parse(k)); if(S.mode[k]==="sifir") return false; return (ph.id==="camp"&&wd<=5)||(ph.id==="spring"&&wd<=4); }
+function embIdx(k){ let n=0; for(let x=parse(D.CAMP);key(x)<k;x=addD(x,1)) if(embOn(key(x))) n++; return n; }
+function embBlock(k,mode,from,to){
+  const i=embIdx(k), E=EMB.at(i);
+  if(mode==="yogun") return {id:"G",a:"code",from,to:"",dur:25,t:"Gömülü · kısa tekrar: son oturumun kodunu oku, 1 küçük değişiklik",s:"Yoğun gün: yeni konuya geçme.",o:"1 commit",why:"Zincir: gömülü kol."};
+  if(!E) return {id:"G",a:"code",from,to,dur:60,t:"Gömülü · ÇipKulak iyileştirme (TEKNOFEST hazırlığı)",s:"Yanlış alarm oranını düşür, menzil ve pil testlerini tekrarla, README'yi güncelle.",o:"Ölçüm + commit",why:"Gömülü + uç yapay zekâ portföyü."};
+  return {id:"G",a:"code",from,to,dur:60,t:"Gömülü "+(i+1)+"/"+EMB.length+" · "+E[0],s:E[1],o:E[2],why:"Yan kol: gömülü yazılım + uç yapay zekâ (ÇipKulak). Backend ana hedef olarak kalır."};
+}
 /* Pazar'a özel işler */
 const SUNDAY = {
  "2026-12-06":[
@@ -680,10 +751,10 @@ const SUNDAY = {
   ["LinkedIn: Featured'a BayiAI demo videosu",15],
   ["Başvuru panosu: durumları güncelle",10]],
  "2027-01-10":[["Finaller: sadece 10 dk LinkedIn bildirimleri",10]],
- "2027-01-17":[["Finaller bitti: GNO'yu hesapla (Ayarlar), kamp haftasını gözden geçir",20],["LinkedIn rutini",20]],
+ "2027-01-17":[["Finaller bitti: GNO'yu hesapla (Ayarlar), kamp haftasını gözden geçir",20],["Gömülü kol için sipariş: ESP32-S3 DevKit, MPU6050 ivmeölçer, INMP441 I2S mikrofon, breadboard + jumper kablo (kargo kamp bitmeden gelsin)",20],["LinkedIn rutini",20]],
  "2027-01-24":[["Student Pack onayı ve GH-900 voucher'ı kontrol",15],["Siemens (1–28 Şub) ve Ford Otosan sayfalarını kontrol et, hedef tarihleri gir",20],["LinkedIn gönderisi: Filo Takip Platformu v0",30]],
  "2027-01-31":[["CV v2: Filo Takip Platformu eklendi",45],["Ford Otosan ve Mercedes başvuruları (açıksa)",45],["LinkedIn rutini",20]],
- "2027-02-07":[["Siemens Yaz Stajı başvurusu",45],["Erasmus dil sınavı tarihini teyit et, sınav modunu Ayarlar'a gir",10],["Bahar ders listesini ve proje şartlarını Ayarlar'a gir",20],["LinkedIn gönderisi: kamp özeti",30]]
+ "2027-02-07":[["Siemens Yaz Stajı başvurusu",45],["Gömülü kol: 2 adet LoRa modülü (SX1276/SX1262, 868 MHz) siparişi; Mart sonunda lazım",15],["Erasmus dil sınavı tarihini teyit et, sınav modunu Ayarlar'a gir",10],["Bahar ders listesini ve proje şartlarını Ayarlar'a gir",20],["LinkedIn gönderisi: kamp özeti",30]]
 };
 
 /* LinkedIn kurulum adımları */
@@ -1155,8 +1226,9 @@ function dayPlan(k){
     add({id:"rest1",a:"rest",from:"16:00",to:"19:00",dur:0,t:"Spor, dinlenme, akşam yemeği",s:"",o:"",why:"",nocheck:1});
     if(mode==="normal"){
       add({id:"C",a:"code",from:"19:00",to:"20:00",dur:60,t:"LeetCode SQL 50 · "+C.sql+" (3 soru)",s:"PostgreSQL sözdizimiyle.",o:"3 soru",why:"SQL mülakat soruları."});
+      add(embBlock(k,mode,"20:15","21:15"));
       add({id:"D",a:"admin",from:"21:30",to:"22:00",dur:30,t:"Mülakat · "+INTERVIEW[Math.min(wd,5)],s:"",o:"Kayıt/puan",why:"Video mülakat ve teknik mülakat."});
-    }
+    } else add(embBlock(k,mode,"20:15",""));
     add(engBlock(k,mode,ph));
     note="Sömestr kampı · Hafta "+(w+1)+"/3. Hedef 7 Şubat: Filo Takip v1 canlı, 45 NeetCode, SQL 50 bitti.";
     return {k,ph,mode,blocks:B,note};
@@ -1172,8 +1244,10 @@ function dayPlan(k){
   if(mode==="normal"){
     const p2=sp.length>1?sp[((diff(k,D.SPRING)+1)%sp.length+sp.length)%sp.length]:null;
     add({id:"C",a:"code",from:"19:00",to:"20:15",dur:75,t:"Proje 2 · "+(p2?p2.name:"ikinci proje"),s:"",o:"Commit",why:"Portfolyo."});
+    if(wd<=4) add(embBlock(k,mode,"20:20","21:20"));
     add({id:"D",a:"algo",from:"21:30",to:"22:15",dur:45,t:"NeetCode tekrar / mülakat provası",s:"Hata Defteri'nden 1 soru sıfırdan + 1 STAR hikâyesi sesli.",o:"1 soru",why:"Yaz stajı mülakatları."});
   }
+  if(mode==="yogun"&&wd<=4) add(embBlock(k,mode,"20:20",""));
   add(engBlock(k,mode,ph));
   note="Bahar: ders programın değişti; sabit derslerini bloklara göre kaydır. Proje sırası başvuru takvimine göre: önce web paneli (Baykar), sonra C# servis (ASELSAN, bankalar).";
   return {k,ph,mode,blocks:B,note};
@@ -2425,6 +2499,134 @@ function genericGuide(m,t,b){
 const LG=(m,whatIsIt,whyUseIt,steps,pitfalls,interviewAnswer)=>({m,g:{whatIsIt,whyUseIt,steps,pitfalls,interviewAnswer}});
 
 const GUIDES=[
+
+/* ---- GÖMÜLÜ / UÇ YAPAY ZEKÂ YAN KOLU ---- */
+LG(/gömülü.*pointer/i,
+ "Pointer, bir değişkenin değerini değil **bellekteki adresini** tutan değişkendir. `int x = 5; int *p = &x;` dediğinde `p` x'in adresini tutar, `*p` ise o adresteki değeri (5) verir. C# ve Python bunu senden gizler; C'de ise belleğe doğrudan dokunursun.",
+ "Gömülü sistemlerde donanım register'ları belirli bellek adreslerinde durur; bir LED'i yakmak aslında o adrese bit yazmaktır ve bunu pointer ile yaparsın. Ayrıca fonksiyona büyük veriyi kopyalamadan vermek, dizileri dolaşmak ve tamponları yönetmek pointer ister. Gömülü mülakatlarının neredeyse tamamında pointer sorusu çıkar.",
+ ["Kâğıda bellek kutuları çiz: her kutunun üstüne adres, içine değer yaz. `int x=5; int *p=&x;` için iki kutu çiz, p'nin içine x'in adresini yaz.",
+  "Kodda doğrula: `printf(\"%p %d\\n\", (void*)&x, x); printf(\"%p %d\\n\", (void*)p, *p);`",
+  "Pointer aritmetiği: `int a[3]={10,20,30}; int *q=a;` sonra `*(q+1)` neden 20? Çünkü q+1, bir int boyutu (4 byte) ileri gider. Adresleri yazdırıp farkı gör.",
+  "`void swap(int *a, int *b)` yaz ve neden `swap(int a, int b)` ile çalışmadığını açıkla (değer kopyası).",
+  "`malloc` ile dinamik dizi aç, kullan, `free` et; `free` sonrası pointer'ı `NULL` yap.",
+  "Bonus: `const int *p` (değer sabit) ile `int * const p` (adres sabit) farkını bir örnekle dene."],
+ ["Başlatılmamış pointer kullanmak (`int *p; *p=3;`): rastgele adrese yazar, çöker.",
+  "`free` ettikten sonra kullanmak (dangling pointer).",
+  "Dizi sınırını aşmak: C kontrol etmez, sessizce başka belleği bozar.",
+  "Gömülüde `malloc`'u döngü içinde sık kullanmak: bellek parçalanır; gömülüde genelde statik dizi tercih edilir."],
+ "\"Pointer bir adres tutar. Gömülüde register'lara erişim, tampon yönetimi ve büyük veriyi kopyalamadan fonksiyona vermek için kullanıyorum. En sık hatalar başlatılmamış pointer, free sonrası kullanım ve dizi sınırını aşmak; bu yüzden pointer'ı free sonrası NULL yapıyorum ve sınırları açıkça kontrol ediyorum.\""),
+
+LG(/gömülü.*bit işlem|bitops/i,
+ "Bit işlemleri bir sayının tek tek bitleriyle çalışmaktır: `&` (VE), `|` (VEYA), `^` (XOR), `~` (değil), `<<` ve `>>` (kaydırma). Örneğin `reg |= (1<<3);` sadece 3. biti 1 yapar, diğerlerine dokunmaz.",
+ "Mikrodenetleyicide her register'ın her biti bir şeyi kontrol eder (bir pin, bir kesme, bir zamanlayıcı modu). 8051'deki SETB/CLR/CPL komutlarının C karşılığı budur. Sensör verisini çözmek ve paketlemek için de bit işlemleri gerekir.",
+ ["Dört makro yaz: `#define BIT_SET(r,b) ((r) |= (1U<<(b)))`, `BIT_CLR` için `&= ~`, `BIT_TOGGLE` için `^=`, `BIT_CHECK` için `((r)>>(b))&1U`.",
+  "uint8_t bir değişken üzerinde her makroyu dene, sonucu ikilik tabanda yazdıran küçük bir fonksiyon yaz.",
+  "Bir byte'ın içindeki 1 bitleri sayan fonksiyon yaz (klasik mülakat sorusu).",
+  "Bir sayının 2'nin kuvveti olup olmadığını `n && !(n & (n-1))` ile kontrol et ve nedenini açıkla.",
+  "8051 notlarındaki SETB/CLR/CPL örneklerini bu makrolarla C'ye çevir."],
+ ["`1<<31` gibi işaretli taşmalar: `1U` kullan.",
+  "`&` ile `&&`'yi karıştırmak.",
+  "Öncelik hatası: `r & 1 << 3 == 0` beklediğin gibi çalışmaz; parantez kullan."],
+ "\"Register'larda tek bir biti değiştirmek için oku-değiştir-yaz yapıyorum: set için |=, temizlemek için &= ~, çevirmek için ^=. 8051'de bunun assembly karşılığı SETB, CLR ve CPL'ydi.\""),
+
+LG(/gömülü.*volatile/i,
+ "`volatile`, derleyiciye 'bu değişken senin göremediğin bir yerden değişebilir, her seferinde bellekten oku' der. `const` değişmezliği, `static` ise ömrü ya da görünürlüğü belirler.",
+ "Bir kesme (ISR) bir bayrağı değiştirdiğinde ana döngü bunu görmelidir. `volatile` yoksa derleyici değeri register'da önbelleğe alıp döngüyü sonsuza kadar eski değerle çalıştırabilir. Donanım register'ları için de aynı durum geçerli.",
+ ["Bir global `int flag` ile örnek düşün: ISR `flag=1` yapıyor, main `while(!flag){}` bekliyor. `volatile` olmadan optimizasyonla (-O2) ne olabileceğini yaz.",
+  "`static` için iki örnek: fonksiyon içi `static int sayac` (çağrılar arasında değer korunur) ve dosya düzeyi `static` (dışarıdan görünmez).",
+  "Bellek bölgelerini çiz: stack (yerel değişkenler), heap (malloc), .data (ilk değerli global), .bss (sıfır başlayan global).",
+  "Mülakat kartını yaz: 'volatile ne zaman gerekir?' Cevap: ISR ile paylaşılan değişkenler, donanım register'ları, çok görevli ortamda paylaşılan bayraklar."],
+ ["`volatile`'ı atomiklik sanmak: eşzamanlılık sorununu çözmez.",
+  "Her şeyi volatile yapmak: gereksiz yavaşlık."],
+ "\"volatile, değişkenin derleyicinin göremediği bir yerden (kesme, donanım) değişebileceğini söyler. Böylece her okumada bellekten okunur. Ama atomiklik sağlamaz; paylaşılan veride kritik bölgeyi ayrıca korurum.\""),
+
+LG(/gömülü.*kesme|attachinterrupt/i,
+ "Kesme (interrupt), işlemcinin yaptığı işi bırakıp acil bir olaya (buton, zamanlayıcı, gelen veri) cevap vermesidir. İşlemci kısa bir fonksiyonu (ISR) çalıştırır, sonra kaldığı yere döner. 8051'deki IE/IP ve kesme vektörleri tam olarak bu.",
+ "Sürekli 'buton basıldı mı?' diye sormak (polling) enerji ve zaman harcar. Kesmeyle çip uyuyabilir ve sadece olay olunca uyanır. ÇipKulak'ta sarsıntı sensörünün çipi uyandırması bir kesmedir.",
+ ["Wokwi'de butonu `attachInterrupt(digitalPinToInterrupt(PIN), isr, FALLING)` ile bağla.",
+  "ISR içinde sadece `volatile bool basildi = true;` yap; ağır işi (Serial yazma) loop'ta yap.",
+  "8051 notlarındaki kesme vektörlerini ve öncelikleri ESP32'dekiyle karşılaştıran 5 satırlık not yaz.",
+  "Kesme ve polling'i tablo halinde karşılaştır: enerji, tepki süresi, karmaşıklık."],
+ ["ISR içinde delay(), Serial.print() ya da uzun işlem yapmak.",
+  "Paylaşılan değişkeni volatile yapmamak.",
+  "Buton zıplamasını (bounce) unutmak: tek basış birden çok kesme üretir."],
+ "\"Kesme, işlemcinin olay geldiğinde kısa bir ISR çalıştırıp kaldığı yere dönmesidir. ISR'yi kısa tutarım: sadece bayrak ya da kuyruğa veri koyarım, işi ana döngü ya da bir task yapar. Paylaşılan değişkenler volatile olur.\""),
+
+LG(/gömülü.*(i2c|spi|uart|serial)/i,
+ "UART, I2C ve SPI çiplerin birbiriyle konuşma yollarıdır. **UART:** iki kablo (TX/RX), adres yok, bilgisayarla konuşmada kullanılır. **I2C:** iki kablo (SDA/SCL), her cihazın adresi var, birçok sensör aynı hatta. **SPI:** dört kablo, en hızlısı; ekran, SD kart ve hızlı sensörlerde kullanılır.",
+ "Gömülü projelerin hepsinde en az biri vardır. ÇipKulak'ta ivmeölçer I2C, mikrofon I2S (ses için özel bir hat), bilgisayar bağlantısı UART. Mülakatta 'üçünü karşılaştır' sorusu çok sık çıkar.",
+ ["8051'deki SCON ve baud rate notlarına dön: UART'ın temeli aynı.",
+  "MPU6050'yi I2C ile oku: önce `Wire.beginTransmission(0x68)` ile adres, sonra register numarası, sonra `requestFrom` ile veri.",
+  "Bir karşılaştırma tablosu yap: kablo sayısı, hız, adresleme, tam/yarı çift yönlü, tipik kullanım.",
+  "Logic analyzer ya da Wokwi'nin sinyal görüntüleyicisiyle bir I2C paketine bak (START, adres, ACK, veri, STOP)."],
+ ["UART'ta iki tarafın baud rate'ini farklı ayarlamak: anlamsız karakterler gelir.",
+  "I2C'de pull-up direncini ya da doğru adresi unutmak.",
+  "Gerilim seviyesi farkı (3,3 V ile 5 V)."],
+ "\"UART adresiz ve noktadan noktaya, I2C iki kabloyla adresli çoklu cihaz, SPI ise daha çok kablo ama en yüksek hız. Projede sensörü I2C, bilgisayarı UART ile bağladım.\""),
+
+LG(/gömülü.*(deep sleep|düşük güç|enerji|pil)/i,
+ "Düşük güç tasarımı, çipin işi yokken neredeyse hiç enerji harcamadan uyuması ve sadece gerektiğinde uyanmasıdır. ESP32'de deep sleep modunda işlemci kapanır, sadece küçük bir uyanma devresi çalışır.",
+ "Pille günlerce, hatta aylarca çalışacak her cihazda (ÇipKulak dahil) en kritik konu budur. Çip sektöründe 'performans/watt' en önemli ölçütlerden biridir.",
+ ["`esp_sleep_enable_ext0_wakeup(PIN, 1)` ile sarsıntı pininden uyanma ayarla, `esp_deep_sleep_start()` ile uyut.",
+  "Uyanma nedenini `esp_sleep_get_wakeup_cause()` ile yazdır.",
+  "Multimetreyi seri bağlayıp uyku ve aktif akımını ölç (mA ve µA).",
+  "Pil ömrünü hesapla: pil kapasitesi (mAh) / ortalama akım (mA) = saat. Uyku ve aktif süre oranını hesaba kat."],
+ ["Kart üstündeki güç LED'i ve USB çipi akımı artırır: ölçümü buna göre yorumla.",
+  "Deep sleep'te RAM silinir: korunacak değeri RTC belleğinde tut (`RTC_DATA_ATTR`)."],
+ "\"Cihaz zamanın çoğunda deep sleep'te, sarsıntı kesmesiyle uyanıyor. Uyku ve aktif akımı ölçüp pil ömrünü hesapladım; ortalama akımı düşürmenin en etkili yolu aktif süreyi kısaltmak.\""),
+
+LG(/gömülü.*freertos|mülakat kartı: süper döngü/i,
+ "FreeRTOS, küçük çipler için bir gerçek zamanlı işletim sistemidir. İşi birden çok 'task'a böler, her task'a öncelik verir ve aralarında veri alışverişi için kuyruk (queue), semafor ve mutex sağlar. ESP32'nin resmi çerçevesi ESP-IDF zaten FreeRTOS üzerinde çalışır.",
+ "Tek bir `loop()` içinde mikrofon, sensör ve telsizi birlikte yönetmek karmaşıklaşır. RTOS ile her iş ayrı bir task olur ve kod düzenli kalır. Gömülü ilanlarının çoğunda FreeRTOS isteniyor.",
+ ["İki task oluştur: `xTaskCreate(ledTask, \"led\", 2048, NULL, 1, NULL);`",
+  "`vTaskDelay(pdMS_TO_TICKS(500))` ile bekle; neden `delay()` değil?",
+  "Bir queue aç: sensör task'ı `xQueueSend`, işlem task'ı `xQueueReceive` kullansın.",
+  "Kesmeden kuyruğa veri gönder: `xQueueSendFromISR`.",
+  "Ortak kaynağı (seri port) mutex ile koru; korumadan önce ve sonra çıktıyı karşılaştır.",
+  "`uxTaskGetStackHighWaterMark` ile her task'ın stack kullanımını ölç."],
+ ["Task'a çok küçük stack vermek: rastgele çökmeler olur.",
+  "ISR içinde `FromISR` olmayan API çağırmak.",
+  "Priority inversion: düşük öncelikli task mutex'i tutarken yüksek öncelikli bekler. Çözüm: priority inheritance olan mutex."],
+ "\"Süper döngü basit işlerde yeterli. Birden çok bağımsız iş ve zamanlama gereksinimi olunca FreeRTOS kullanıyorum: her iş ayrı task, veri queue ile taşınıyor, paylaşılan kaynak mutex ile korunuyor.\""),
+
+LG(/gömülü.*(edge ai|edge impulse|nicemleme|quantization|anahtar kelime|modelleri birleştir|impulse)/i,
+ "Uç yapay zekâ (Edge AI / TinyML), yapay zekâ modelini buluta göndermeden doğrudan küçük bir çipte çalıştırmaktır. Edge Impulse, veri toplama, eğitim ve modeli çipe uygun koda dönüştürme işlerini tek yerde yapan ücretsiz bir platformdur. **Nicemleme (quantization)**, modelin sayılarını 32 bitten 8 bite indirip yaklaşık 4 kat küçültmektir.",
+ "İnternet yokken, düşük enerjiyle ve gizliliği koruyarak karar vermek gerekir: ses dışarı çıkmaz, sadece sonuç gider. ÇipKulak'ın kalbi budur. Çip sektörünün en hızlı büyüyen alanlarından biridir.",
+ ["Edge Impulse'ta proje aç; telefonunu cihaz olarak bağlayıp her sınıftan (vurma, düdük, gürültü) ses topla.",
+  "Veriyi eğitim ve test olarak ayır (yaklaşık %80 / %20); sınıfların dengeli olduğundan emin ol.",
+  "Impulse: ses için MFCC işleme bloğu + sınıflandırıcı. Eğit ve doğruluğu not et.",
+  "Karışıklık matrisine bak: hangi sınıflar karışıyor? Eksik sınıfa daha çok ve çeşitli veri ekle.",
+  "Deployment ekranında float32 ve int8 (quantized) seçeneklerini karşılaştır: RAM, Flash, gecikme ve doğruluk.",
+  "Arduino kütüphanesi olarak indir, ESP32-S3'e yükle; her çıkarımın süresini `micros()` ile ölç.",
+  "Sonuçları README'ye tablo olarak yaz."],
+ ["Az ve tek ortamda toplanmış veri: gerçek ortamda başarısız olur.",
+  "Sadece doğruluğa bakmak: yanlış alarm oranı (false positive) bu projede daha önemli.",
+  "Modelin RAM'e sığmaması: pencere boyutunu ya da model büyüklüğünü küçült."],
+ "\"Modeli Edge Impulse ile eğittim, int8 nicemleme ile yaklaşık 4 kat küçültüp ESP32-S3'te çalıştırdım. Karar süresini ve bellek kullanımını ölçtüm. Bu projede doğruluktan çok yanlış alarm oranına odaklandım, çünkü her alarm bir kurtarma ekibinin zamanı.\""),
+
+LG(/gömülü.*lora/i,
+ "LoRa, çok az enerjiyle kilometrelerce uzağa küçük veri paketleri gönderen bir telsiz teknolojisidir. Türkiye'de 868 MHz bandı kullanılır. Spreading Factor (SF) büyüdükçe menzil artar ama hız düşer.",
+ "Şebeke ve internet yokken cihazların haberleşmesini sağlar; ÇipKulak'ın olayları kurtarma merkezine taşıması bununla olur.",
+ ["İki kartı RadioLib kütüphanesiyle 868 MHz'e ayarla; birinden 'ping' gönder, diğeri 'pong' cevap versin.",
+  "Her pakette RSSI (sinyal gücü) ve SNR değerlerini yazdır; mesafeyi artırıp nasıl değiştiğini gör.",
+  "Mesaj formatı tasarla: cihaz no (2 byte), olay türü (1), sayaç (1), zaman (4), CRC (2). JSON değil ikili veri gönder.",
+  "Görev döngüsü (duty cycle) sınırını oku: aynı kanalda zamanın yaklaşık %1'inden fazla gönderim yapılmaz."],
+ ["JSON gibi uzun metin göndermek: paket büyür, süre ve enerji artar.",
+  "Anten takmadan göndermek: modül zarar görebilir.",
+  "Yanlış frekans bandı (ör. 915 MHz modül) almak."],
+ "\"LoRa ile kısa ikili paketler gönderiyorum. Menzil ve hız arasındaki dengeyi SF ile ayarlıyorum, 868 MHz'deki görev döngüsü sınırına uyuyorum ve paketi CRC ile doğruluyorum.\""),
+
+LG(/^gömülü/i,
+ "Gömülü yazılım, bir bilgisayarın değil, bir cihazın içindeki küçük çipin (mikrodenetleyici) üzerinde çalışan koddur: sensör okur, karar verir, başka cihazlarla haberleşir. Bu yan kolun hedefi, C diliyle başlayıp ESP32, FreeRTOS ve uç yapay zekâ ile ÇipKulak prototipini bitirmek.",
+ "Backend'i ana hedef olarak tutarken seni kalabalıktan ayıran ikinci bir beceri. Savunma, otomotiv ve beyaz eşya şirketleri gömülü yazılımcı arıyor; 'cihaz + bulut' ikisini birden bilen kişi az.",
+ ["Bugünkü oturumun 'Nasıl' satırını oku ve 60 dakikalık bir zamanlayıcı kur.",
+  "İlk 10 dakika: bir önceki oturumun kodunu hızlıca oku.",
+  "40 dakika: bugünkü konuyu uygula; kodu embedded-lab reposunda ilgili klasöre koy.",
+  "Son 10 dakika: çalışan hâli commit et ve 2 satır not yaz (öğrendiğim / takıldığım).",
+  "Takıldığın kavramı Hata Defteri'ne 'Gömülü' etiketiyle ekle."],
+ ["Bir oturumda bitmeyen konuya ertesi gün devam edip sırayı kaydırmak serbest; ama atlama yapma.",
+  "Donanım gelmeden beklemek: Wokwi simülatöründe devam et."],
+ "\"Backend tarafında C#/.NET ile çalışıyorum. Yanında gömülü tarafta C, ESP32, FreeRTOS ve uç yapay zekâ ile kendi prototipimi geliştirdim; cihazdan buluta kadar uçtan uca bir sistem kurabiliyorum.\""),
 
 /* ---- KAMP: algoritma, SQL pratiği, mülakat, Filo Takip ---- */
 LG(/leetcode sql 50/i,
